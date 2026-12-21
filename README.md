@@ -1,5 +1,32 @@
 # Getting Started with Create React App
 
+This project is a React Create React App frontend with TypeScript.
+
+## Food Delivery Frontend Setup
+
+1. Install dependencies:
+   ```sh
+   npm install
+   ```
+2. Start the React app:
+   ```sh
+   npm start
+   ```
+3. Start the mock JSON API:
+   ```sh
+   npm run api
+   ```
+4. Run type checking:
+   ```sh
+   npm run typecheck
+   ```
+5. Run tests:
+   ```sh
+   npm test
+   ```
+
+The mock API is available at `http://localhost:3001`. Keep project setup and AI usage notes in this repository.
+
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
 ## Available Scripts
