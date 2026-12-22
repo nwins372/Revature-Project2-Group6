@@ -1,7 +1,229 @@
 {
-  "restaurants": [],
-  "dishes": [],
-  "users": [],
-  "cart": [],
+  "restaurants": [
+    {
+      "id": 1,
+      "name": "Bella Italia",
+      "description": "Authentic Italian cuisine featuring handmade pasta, wood-fired pizzas, and traditional family recipes.",
+      "cuisine": "Italian",
+      "rating": 4.8,
+      "imageUrl": "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800",
+      "address": "123 Main Street, San Francisco, CA",
+      "deliveryTime": "25-35 min",
+      "deliveryFee": 2.99
+    },
+    {
+      "id": 2,
+      "name": "The Burger Joint",
+      "description": "Juicy gourmet burgers, crispy fries, and handcrafted milkshakes made with fresh ingredients.",
+      "cuisine": "American",
+      "rating": 4.5,
+      "imageUrl": "https://images.unsplash.com/photo-1550547660-d9450f859349?w=800",
+      "address": "456 Market Street, San Francisco, CA",
+      "deliveryTime": "20-30 min",
+      "deliveryFee": 1.99
+    },
+    {
+      "id": 3,
+      "name": "Sakura Sushi",
+      "description": "Fresh Japanese sushi, sashimi, ramen, and traditional Japanese specialties.",
+      "cuisine": "Japanese",
+      "rating": 4.9,
+      "imageUrl": "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=800",
+      "address": "789 Mission Street, San Francisco, CA",
+      "deliveryTime": "30-40 min",
+      "deliveryFee": 3.49
+    },
+    {
+      "id": 4,
+      "name": "Green Garden",
+      "description": "Healthy plant-based meals, fresh salads, grain bowls, and smoothies.",
+      "cuisine": "Healthy",
+      "rating": 4.3,
+      "imageUrl": "https://images.unsplash.com/photo-1512621776951-a57141f2e724?w=800",
+      "address": "321 Pine Street, San Francisco, CA",
+      "deliveryTime": "20-25 min",
+      "deliveryFee": 0
+    },
+    {
+      "id": 5,
+      "name": "Spice Route",
+      "description": "Traditional Indian dishes featuring aromatic spices, flavorful curries, and freshly baked naan.",
+      "cuisine": "Indian",
+      "rating": 4.6,
+      "imageUrl": "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=800",
+      "address": "654 Howard Street, San Francisco, CA",
+      "deliveryTime": "30-45 min",
+      "deliveryFee": 2.49
+    }
+  ],
+  "dishes": [
+    {
+      "id": 1,
+      "restaurantId": 1,
+      "name": "Margherita Pizza",
+      "description": "Classic Neapolitan pizza topped with fresh mozzarella, tomato sauce, basil, and olive oil.",
+      "price": 13.99,
+      "category": "Pizza",
+      "vegetarian": true,
+      "imageUrl": "https://images.unsplash.com/photo-1579751626657-72bc17010498?w=800"
+    },
+    {
+      "id": 2,
+      "restaurantId": 1,
+      "name": "Pepperoni Pizza",
+      "description": "Wood-fired pizza topped with spicy pepperoni, mozzarella cheese, and our signature tomato sauce.",
+      "price": 15.99,
+      "category": "Pizza",
+      "vegetarian": false,
+      "imageUrl": "https://images.unsplash.com/photo-1628840042765-356cda07504e?w=800"
+    },
+    {
+      "id": 3,
+      "restaurantId": 1,
+      "name": "Spaghetti Carbonara",
+      "description": "Traditional Italian pasta with creamy egg sauce, parmesan cheese, and crispy pancetta.",
+      "price": 17.99,
+      "category": "Pasta",
+      "vegetarian": false,
+      "imageUrl": "https://images.unsplash.com/photo-1612874742237-6526221588e3?w=800"
+    },
+    {
+      "id": 4,
+      "restaurantId": 2,
+      "name": "Classic Cheeseburger",
+      "description": "Angus beef patty topped with melted cheddar, lettuce, tomato, pickles, and our house sauce.",
+      "price": 12.99,
+      "category": "Burgers",
+      "vegetarian": false,
+      "imageUrl": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800"
+    },
+    {
+      "id": 5,
+      "restaurantId": 2,
+      "name": "BBQ Bacon Burger",
+      "description": "Grilled beef patty with crispy bacon, smoked cheddar, onion rings, and smoky BBQ sauce.",
+      "price": 15.99,
+      "category": "Burgers",
+      "vegetarian": false,
+      "imageUrl": "https://images.unsplash.com/photo-1553979459-d2229ba7433a?w=800"
+    },
+    {
+      "id": 6,
+      "restaurantId": 2,
+      "name": "Loaded French Fries",
+      "description": "Golden crispy fries topped with melted cheddar, bacon bits, and house seasoning.",
+      "price": 6.99,
+      "category": "Sides",
+      "vegetarian": false,
+      "imageUrl": "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=800"
+    },
+    {
+      "id": 7,
+      "restaurantId": 3,
+      "name": "Salmon Sushi Roll",
+      "description": "Fresh salmon, avocado, and cucumber wrapped in seasoned sushi rice and nori.",
+      "price": 14.99,
+      "category": "Sushi",
+      "vegetarian": false,
+      "imageUrl": "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=800"
+    },
+    {
+      "id": 8,
+      "restaurantId": 3,
+      "name": "California Roll",
+      "description": "A classic combination of avocado, cucumber, and imitation crab wrapped in sushi rice.",
+      "price": 11.99,
+      "category": "Sushi",
+      "vegetarian": false,
+      "imageUrl": "https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=800"
+    },
+    {
+      "id": 9,
+      "restaurantId": 3,
+      "name": "Chicken Ramen",
+      "description": "Japanese noodle soup with tender chicken, soft-boiled egg, green onions, and rich broth.",
+      "price": 16.99,
+      "category": "Ramen",
+      "vegetarian": false,
+      "imageUrl": "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=800"
+    },
+    {
+      "id": 10,
+      "restaurantId": 4,
+      "name": "Garden Fresh Salad",
+      "description": "Mixed greens, cherry tomatoes, cucumber, carrots, avocado, and balsamic dressing.",
+      "price": 10.99,
+      "category": "Salads",
+      "vegetarian": true,
+      "imageUrl": "https://images.unsplash.com/photo-1512621776951-a57141f2e724?w=800"
+    },
+    {
+      "id": 11,
+      "restaurantId": 4,
+      "name": "Avocado Grain Bowl",
+      "description": "A nutritious bowl of quinoa, avocado, roasted vegetables, chickpeas, and tahini dressing.",
+      "price": 13.99,
+      "category": "Bowls",
+      "vegetarian": true,
+      "imageUrl": "https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38?w=800"
+    },
+    {
+      "id": 12,
+      "restaurantId": 4,
+      "name": "Berry Smoothie",
+      "description": "Refreshing blend of strawberries, blueberries, bananas, and almond milk.",
+      "price": 6.99,
+      "category": "Drinks",
+      "vegetarian": true,
+      "imageUrl": "https://images.unsplash.com/photo-1505252585461-04db1eb84625?w=800"
+    },
+    {
+      "id": 13,
+      "restaurantId": 5,
+      "name": "Chicken Tikka Masala",
+      "description": "Tender grilled chicken pieces simmered in a creamy tomato curry with aromatic Indian spices.",
+      "price": 17.99,
+      "category": "Curry",
+      "vegetarian": false,
+      "imageUrl": "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=800"
+    },
+    {
+      "id": 14,
+      "restaurantId": 5,
+      "name": "Vegetable Biryani",
+      "description": "Fragrant basmati rice cooked with seasonal vegetables, saffron, and traditional Indian spices.",
+      "price": 14.99,
+      "category": "Rice",
+      "vegetarian": true,
+      "imageUrl": "https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=800"
+    },
+    {
+      "id": 15,
+      "restaurantId": 5,
+      "name": "Garlic Naan",
+      "description": "Freshly baked Indian flatbread brushed with garlic butter and fresh cilantro.",
+      "price": 3.99,
+      "category": "Sides",
+      "vegetarian": true,
+      "imageUrl": "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=800"
+    }
+  ],
+  "users": [
+    {
+      "id": 1,
+      "name": "Test User",
+      "email": "test@example.com",
+      "password": "password123",
+      "role": "USER"
+    },
+    {
+      "id": 2,
+      "name": "Demo User",
+      "email": "demo@example.com",
+      "password": "demo123",
+      "role": "USER"
+    }
+  ],
+  "cartItems": [],
   "orders": []
 }
