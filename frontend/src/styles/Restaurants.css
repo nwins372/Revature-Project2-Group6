@@ -1,0 +1,222 @@
+.restaurants-page {
+  --foodie-bg: #F7F3ED;
+  --foodie-surface: #E8E1D8;
+  --foodie-accent: #D94A38;
+  --foodie-accent-hover: #B9362A;
+  --foodie-text: #292724;
+  --foodie-muted: #6F6A64;
+  --foodie-border: #D5CDC3;
+  --foodie-white: #FFFEFC;
+  --foodie-success: #477A50;
+
+  padding: 1rem;
+  background-color: var(--foodie-bg);
+  border-radius: 12px;
+  color: var(--foodie-text);
+}
+
+.restaurants-eyebrow,
+.restaurant-card-cuisine {
+  color: var(--foodie-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.restaurants-title,
+.restaurant-card-title {
+  color: var(--foodie-text);
+  font-weight: 700;
+}
+
+.restaurants-description,
+.restaurant-results-count,
+.restaurant-card-description,
+.restaurant-range-labels {
+  color: var(--foodie-muted);
+}
+
+.restaurant-search .input-group-text,
+.restaurant-search .form-control,
+.restaurant-control {
+  min-height: 48px;
+  background-color: var(--foodie-white);
+  border-color: var(--foodie-border);
+  color: var(--foodie-text);
+}
+
+.restaurant-search .input-group-text {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.restaurants-page .form-control:focus,
+.restaurants-page .form-select:focus,
+.restaurants-page .form-check-input:focus,
+.restaurants-page .form-range:focus {
+  border-color: var(--foodie-accent);
+  box-shadow: 0 0 0 0.2rem rgb(217 74 56 / 20%);
+}
+
+.restaurant-filter-panel {
+  padding: 1.25rem;
+  background-color: var(--foodie-surface);
+  border-radius: 12px;
+}
+
+.restaurant-reset {
+  color: var(--foodie-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.restaurant-reset:hover,
+.restaurant-reset:focus-visible {
+  color: var(--foodie-accent-hover);
+  text-decoration: underline;
+}
+
+.restaurant-filter-label {
+  display: block;
+  margin-bottom: 0.6rem;
+  color: var(--foodie-text);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.restaurant-filter-panel .form-check {
+  min-height: 1.5rem;
+  color: var(--foodie-text);
+}
+
+.restaurant-filter-panel .form-check-input {
+  border-color: var(--foodie-border);
+}
+
+.restaurant-filter-panel .form-check-input:checked {
+  background-color: var(--foodie-accent);
+  border-color: var(--foodie-accent);
+}
+
+.restaurant-count-badge {
+  min-width: 1.75rem;
+  padding: 0.1rem 0.45rem;
+  background-color: var(--foodie-white);
+  border-radius: 999px;
+  color: var(--foodie-muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.restaurant-range {
+  accent-color: var(--foodie-accent);
+}
+
+.restaurant-range::-webkit-slider-thumb {
+  background-color: var(--foodie-accent);
+}
+
+.restaurant-range::-moz-range-thumb {
+  background-color: var(--foodie-accent);
+}
+
+.restaurant-range:focus-visible {
+  outline: 2px solid var(--foodie-accent);
+  outline-offset: 3px;
+}
+
+.restaurant-range-labels {
+  font-size: 0.8rem;
+}
+
+.restaurant-card {
+  overflow: hidden;
+  background-color: var(--foodie-surface);
+  border-radius: 12px;
+  color: var(--foodie-text);
+}
+
+.restaurant-card-image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.restaurant-card-cuisine {
+  font-size: 0.7rem;
+}
+
+.restaurant-card-description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: 0.9rem;
+}
+
+.restaurant-delivery-time {
+  color: var(--foodie-success);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.restaurant-rating {
+  color: var(--foodie-accent);
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.restaurant-price {
+  color: var(--foodie-muted);
+  font-size: 0.8rem;
+}
+
+.restaurant-menu-link {
+  background-color: var(--foodie-accent);
+  border-color: var(--foodie-accent);
+  border-radius: 10px;
+  color: var(--foodie-white);
+  font-weight: 600;
+}
+
+.restaurant-menu-link:hover,
+.restaurant-menu-link:active {
+  background-color: var(--foodie-accent-hover);
+  border-color: var(--foodie-accent-hover);
+  color: var(--foodie-white);
+}
+
+.restaurant-menu-link:focus-visible {
+  background-color: var(--foodie-accent-hover);
+  border-color: var(--foodie-accent-hover);
+  box-shadow: 0 0 0 0.2rem rgb(217 74 56 / 30%);
+  color: var(--foodie-white);
+}
+
+.restaurant-empty-state {
+  background-color: var(--foodie-surface);
+  border-radius: 12px;
+  color: var(--foodie-muted);
+}
+
+.restaurant-empty-state h2 {
+  color: var(--foodie-text);
+}
+
+.restaurant-loading {
+  color: var(--foodie-muted);
+}
+
+.restaurant-error {
+  background-color: var(--foodie-surface);
+  border-color: var(--foodie-border);
+  color: var(--foodie-text);
+}
+
+@media (max-width: 575.98px) {
+  .restaurants-page {
+    padding: 0.75rem;
+  }
+}
