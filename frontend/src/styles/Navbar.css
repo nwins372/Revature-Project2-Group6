@@ -72,6 +72,13 @@
   transition: background-color 120ms ease, color 120ms ease;
 }
 
+.foodie-navbar .foodie-nav-logout {
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 .foodie-navbar-link-icon {
   width: 1.125rem;
   height: 1.125rem;
