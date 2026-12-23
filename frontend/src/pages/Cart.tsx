@@ -56,22 +56,17 @@ const initialItems: CartItem[] = [
     name: "Classic Cheeseburger",
     description: "Angus beef, cheddar, lettuce, tomato, house sauce",
     price: 10.99,
-    quantity: 1,
+    quantity: 40,
     image:
       "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&h=300&fit=crop",
     restaurantName: "Burger Barn",
   },
 ];
 
-// ---------- Shared style for the full-bleed page wrapper ----------
-// App.tsx renders every page inside <main className="container py-4">,
-// which is ~1140px wide and centered. To make this page's background span
-// the whole viewport we use the same negative-margin trick as
-// `.home-page` in global.css:
-//   - width: 100vw          → stretch to viewport width
-//   - margin-left: calc(50% - 50vw) → pull left edge to viewport left
-//   - margin-top/bottom: -1.5rem    → cancel the outer container's `py-4`
-//   - padding: 1.5rem       → add the spacing back inside our wrapper
+// ---------- Full-bleed page wrapper ----------
+// App.tsx wraps every route in <main className="container py-4">.
+// These styles pull the page out to the full viewport so theme.background
+// fills the screen, without touching App.tsx or global.css.
 const fullBleedStyle: React.CSSProperties = {
   width: "100vw",
   marginLeft: "calc(50% - 50vw)",
@@ -79,7 +74,7 @@ const fullBleedStyle: React.CSSProperties = {
   marginBottom: "-1.5rem",
   paddingTop: "1.5rem",
   paddingBottom: "1.5rem",
-  minHeight: "calc(100vh - 3.5rem)", // viewport minus navbar height (~56px)
+  minHeight: "calc(100vh - 3.5rem)",
 };
 
 // ---------- Component ----------
@@ -138,17 +133,20 @@ const Cart: React.FC = () => {
           <div className="text-center py-5">
             <div
               className="d-inline-flex align-items-center justify-content-center rounded-circle mb-4"
-              style={{ width: 96, height: 96, backgroundColor: theme.surface }}
+              style={{ width: 80, height: 80, backgroundColor: theme.surface }}
             >
-              <span style={{ fontSize: 40 }} role="img" aria-label="empty cart">
+              <span style={{ fontSize: 36 }} role="img" aria-label="empty cart">
                 🛒
               </span>
             </div>
             <h2 className="fw-bold mb-2" style={{ color: theme.text }}>
               Your cart is empty
             </h2>
-            <p className="mb-4" style={{ color: theme.muted }}>
+            <p className="mb-1" style={{ color: theme.muted }}>
               Looks like you haven't added any dishes yet.
+            </p>
+            <p className="mb-4 small" style={{ color: theme.muted }}>
+              Browse restaurants to add dishes to your cart.
             </p>
             <Link
               to="/restaurants"
@@ -191,11 +189,15 @@ const Cart: React.FC = () => {
           >
             Your Cart
           </h1>
+          {/* Secondary action: muted by default, accent on hover, so it
+              doesn't compete with the primary checkout button. */}
           <button
             type="button"
             className="btn btn-link text-decoration-none p-0 fw-semibold"
-            style={{ color: theme.accent }}
+            style={{ color: theme.muted }}
             onClick={handleClearCart}
+            onMouseOver={(e) => (e.currentTarget.style.color = theme.accentHover)}
+            onMouseOut={(e) => (e.currentTarget.style.color = theme.muted)}
           >
             Clear Cart
           </button>
@@ -213,7 +215,8 @@ const Cart: React.FC = () => {
                 >
                   <div className="card-body p-3">
                     <div className="row g-3 align-items-center">
-                      <div className="col-4 col-sm-3">
+                      {/* Thumbnail: larger on desktop, smaller on mobile */}
+                      <div className="col-3 col-sm-2">
                         <img
                           src={item.image}
                           alt={item.name}
@@ -227,7 +230,8 @@ const Cart: React.FC = () => {
                         />
                       </div>
 
-                      <div className="col-8 col-sm-5">
+                      {/* Name, description, restaurant chip, unit price, line total */}
+                      <div className="col-9 col-sm-6">
                         <h6
                           className="fw-bold mb-1"
                           style={{ color: theme.text }}
@@ -240,25 +244,53 @@ const Cart: React.FC = () => {
                         >
                           {item.description}
                         </p>
-                        <small style={{ color: theme.muted }}>
-                          {item.restaurantName}
-                        </small>
-                        <div
-                          className="fw-semibold mt-1"
-                          style={{ color: theme.text }}
+                        {/* Restaurant as a small chip instead of bare text */}
+                        <span
+                          className="d-inline-block small fw-semibold px-2 py-1 mb-1"
+                          style={{
+                            backgroundColor: theme.white,
+                            color: theme.muted,
+                            borderRadius: 6,
+                          }}
                         >
-                          ${item.price.toFixed(2)}
+                          {item.restaurantName}
+                        </span>
+
+                        {/* Unit price and line total grouped together */}
+                        <div
+                          className="d-flex flex-wrap align-items-baseline gap-2 mt-1"
+                        >
+                          <span
+                            className="fw-semibold"
+                            style={{ color: theme.text }}
+                          >
+                            ${item.price.toFixed(2)}
+                          </span>
+                          {item.quantity > 1 && (
+                            <span className="small" style={{ color: theme.muted }}>
+                              × {item.quantity} ={" "}
+                              <span
+                                className="fw-semibold"
+                                style={{ color: theme.text }}
+                              >
+                                ${(item.price * item.quantity).toFixed(2)}
+                              </span>
+                            </span>
+                          )}
                         </div>
                       </div>
 
+                      {/* Quantity stepper + remove, aligned right */}
                       <div className="col-12 col-sm-4">
                         <div className="d-flex align-items-center justify-content-between justify-content-sm-end gap-3">
+                          {/* Stepper: background fill + border instead of pure white,
+                              accent-colored +/− on hover */}
                           <div
                             className="d-inline-flex align-items-center border"
                             style={{
                               borderColor: theme.border,
                               borderRadius: 10,
-                              backgroundColor: theme.white,
+                              backgroundColor: theme.background,
                               overflow: "hidden",
                             }}
                           >
@@ -268,6 +300,12 @@ const Cart: React.FC = () => {
                               style={{ color: theme.text }}
                               onClick={() => handleDecrease(item.id)}
                               aria-label={`Decrease quantity of ${item.name}`}
+                              onMouseOver={(e) =>
+                                (e.currentTarget.style.color = theme.accent)
+                              }
+                              onMouseOut={(e) =>
+                                (e.currentTarget.style.color = theme.text)
+                              }
                             >
                               −
                             </button>
@@ -287,6 +325,12 @@ const Cart: React.FC = () => {
                               style={{ color: theme.text }}
                               onClick={() => handleIncrease(item.id)}
                               aria-label={`Increase quantity of ${item.name}`}
+                              onMouseOver={(e) =>
+                                (e.currentTarget.style.color = theme.accent)
+                              }
+                              onMouseOut={(e) =>
+                                (e.currentTarget.style.color = theme.text)
+                              }
                             >
                               +
                             </button>
@@ -302,13 +346,6 @@ const Cart: React.FC = () => {
                           >
                             🗑
                           </button>
-                        </div>
-
-                        <div
-                          className="text-sm-end mt-2 fw-semibold"
-                          style={{ color: theme.text }}
-                        >
-                          ${(item.price * item.quantity).toFixed(2)}
                         </div>
                       </div>
                     </div>
@@ -330,41 +367,43 @@ const Cart: React.FC = () => {
 
           {/* ---------- Right column: order summary ---------- */}
           <div className="col-lg-4">
+            {/* Summary card: slightly stronger shadow and a header strip so
+                it reads as the "checkout" panel, not just another item card. */}
             <div
-              className="card border-0 shadow-sm sticky-top"
+              className="card border-0 shadow sticky-top"
               style={{
                 backgroundColor: theme.surface,
                 borderRadius: 12,
                 top: 88,
               }}
             >
-              <div className="card-body p-4">
-                <h5 className="fw-bold mb-3" style={{ color: theme.text }}>
+              {/* Header strip with bottom divider */}
+              <div
+                className="px-4 py-3"
+                style={{
+                  borderBottom: `1px solid ${theme.border}`,
+                }}
+              >
+                <h5 className="fw-bold mb-0" style={{ color: theme.text }}>
                   Order Summary
                 </h5>
+              </div>
 
-                <div
-                  className="d-flex justify-content-between mb-2 small"
-                  style={{ color: theme.muted }}
-                >
+              <div className="card-body p-4">
+                {/* Fee breakdown: tightened spacing using py-1 per row */}
+                <div className="d-flex justify-content-between py-1 small" style={{ color: theme.muted }}>
                   <span>Subtotal</span>
                   <span className="fw-semibold" style={{ color: theme.text }}>
                     ${subtotal.toFixed(2)}
                   </span>
                 </div>
-                <div
-                  className="d-flex justify-content-between mb-2 small"
-                  style={{ color: theme.muted }}
-                >
+                <div className="d-flex justify-content-between py-1 small" style={{ color: theme.muted }}>
                   <span>Delivery Fee</span>
                   <span className="fw-semibold" style={{ color: theme.text }}>
                     ${deliveryFee.toFixed(2)}
                   </span>
                 </div>
-                <div
-                  className="d-flex justify-content-between mb-3 small"
-                  style={{ color: theme.muted }}
-                >
+                <div className="d-flex justify-content-between py-1 small" style={{ color: theme.muted }}>
                   <span>Tax (8%)</span>
                   <span className="fw-semibold" style={{ color: theme.text }}>
                     ${tax.toFixed(2)}
@@ -381,6 +420,14 @@ const Cart: React.FC = () => {
                     ${total.toFixed(2)}
                   </span>
                 </div>
+
+                {/* Login precondition shown ABOVE the button */}
+                <p
+                  className="text-center small mb-2"
+                  style={{ color: theme.muted }}
+                >
+                  You'll need to be logged in to checkout.
+                </p>
 
                 <Link
                   to="/checkout"
@@ -399,13 +446,6 @@ const Cart: React.FC = () => {
                 >
                   Proceed to Checkout
                 </Link>
-
-                <p
-                  className="text-center small mt-3 mb-0"
-                  style={{ color: theme.muted }}
-                >
-                  You'll need to be logged in to checkout.
-                </p>
               </div>
             </div>
           </div>

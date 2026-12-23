@@ -1,5 +1,6 @@
 // src/pages/Checkout.tsx
 import React, { useState } from "react";
+import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 
 // ---------- Theme (matches Home.tsx, Cart.tsx) ----------
@@ -14,22 +15,24 @@ const theme = {
   white: "#FFFEFC",
 };
 
-// ---------- Types ----------
+// ---------- Form values type ----------
+// Keys mirror the input `name` attributes below. RHF uses this type
+// to infer the shape of the form and the names of the fields.
 interface CheckoutForm {
   fullName: string;
   email: string;
   phone: string;
   addressLine: string;
   city: string;
+  state: string;
   postalCode: string;
   deliveryNotes: string;
   paymentMethod: "card" | "cash";
+  cardName: string;
   cardNumber: string;
   cardExpiry: string;
   cardCvc: string;
 }
-
-type FormErrors = Partial<Record<keyof CheckoutForm, string>>;
 
 // ---------- Mock cart summary (replace with CartContext later) ----------
 const mockCart = {
@@ -54,104 +57,69 @@ const fullBleedStyle: React.CSSProperties = {
   minHeight: "calc(100vh - 3.5rem)",
 };
 
+// ---------- Shared input styling ----------
+const inputStyle: React.CSSProperties = {
+  backgroundColor: theme.white,
+  color: theme.text,
+  borderColor: theme.border,
+  borderRadius: 10,
+};
+
 // ---------- Component ----------
 const Checkout: React.FC = () => {
   const navigate = useNavigate();
 
-  const [form, setForm] = useState<CheckoutForm>({
-    fullName: "",
-    email: "",
-    phone: "",
-    addressLine: "",
-    city: "",
-    postalCode: "",
-    deliveryNotes: "",
-    paymentMethod: "card",
-    cardNumber: "",
-    cardExpiry: "",
-    cardCvc: "",
+  // Tracks the "Placing Order…" loading state on the submit button.
+  // (Not part of the form values, so it stays in useState.)
+  const [placingOrder, setPlacingOrder] = useState(false);
+
+  // useForm gives us:
+  //   register  → wires an input into RHF (name, ref, onChange, onBlur)
+  //   handleSubmit → wraps our submit handler; only runs it if validation passes
+  //   formState.errors → per-field error messages
+  //   watch → subscribe to a field's value (used for the payment method toggle)
+  const {
+    register,
+    handleSubmit,
+    watch,
+    formState: { errors },
+  } = useForm<CheckoutForm>({
+    defaultValues: {
+      fullName: "",
+      email: "",
+      phone: "",
+      addressLine: "",
+      city: "",
+      state: "",
+      postalCode: "",
+      deliveryNotes: "",
+      paymentMethod: "card",
+      cardName: "",
+      cardNumber: "",
+      cardExpiry: "",
+      cardCvc: "",
+    },
   });
 
-  const [errors, setErrors] = useState<FormErrors>({});
-  const [submitted, setSubmitted] = useState(false);
-  const [placingOrder, setPlacingOrder] = useState(false);
+  // Watch the payment method so we can show/hide the card fields.
+  const paymentMethod = watch("paymentMethod");
 
   // ----- Derived totals (same logic as Cart.tsx) -----
   const subtotal = mockCart.items.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0
   );
-  const deliveryFee = 2.99;
+  const deliveryFee = mockCart.items.length > 0 ? 2.99 : 0;
   const tax = subtotal * 0.08;
   const total = subtotal + deliveryFee + tax;
 
-  // ----- Validation -----
-  const validate = (values: CheckoutForm): FormErrors => {
-    const next: FormErrors = {};
-
-    if (!values.fullName.trim()) next.fullName = "Full name is required.";
-    if (!values.email.trim()) {
-      next.email = "Email is required.";
-    } else if (!/^\S+@\S+\.\S+$/.test(values.email)) {
-      next.email = "Enter a valid email address.";
-    }
-    if (!values.phone.trim()) next.phone = "Phone number is required.";
-    if (!values.addressLine.trim()) next.addressLine = "Address is required.";
-    if (!values.city.trim()) next.city = "City is required.";
-    if (!values.postalCode.trim()) next.postalCode = "Postal code is required.";
-
-    if (values.paymentMethod === "card") {
-      if (!values.cardNumber.trim()) {
-        next.cardNumber = "Card number is required.";
-      } else if (!/^\d{12,19}$/.test(values.cardNumber.replace(/\s/g, ""))) {
-        next.cardNumber = "Enter a valid card number (12–19 digits).";
-      }
-      if (!values.cardExpiry.trim()) {
-        next.cardExpiry = "Expiry date is required.";
-      } else if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(values.cardExpiry)) {
-        next.cardExpiry = "Use MM/YY format.";
-      }
-      if (!values.cardCvc.trim()) {
-        next.cardCvc = "CVC is required.";
-      } else if (!/^\d{3,4}$/.test(values.cardCvc)) {
-        next.cardCvc = "CVC must be 3–4 digits.";
-      }
-    }
-
-    return next;
-  };
-
-  // ----- Input change handler -----
-  const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
-  ) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-
-    if (errors[name as keyof CheckoutForm]) {
-      setErrors((prev) => ({ ...prev, [name]: undefined }));
-    }
-  };
-
   // ----- Submit handler -----
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitted(true);
-
-    const validationErrors = validate(form);
-    setErrors(validationErrors);
-
-    if (Object.keys(validationErrors).length > 0) {
-      const firstErrorField = Object.keys(validationErrors)[0];
-      document
-        .querySelector(`[name="${firstErrorField}"]`)
-        ?.scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
-    }
-
+  // Only runs if all `register` validation rules pass.
+  const onSubmit = (data: CheckoutForm) => {
     // Simulate placing the order (replace with POST /api/orders later).
+    // `data` contains all form values, ready to send.
+    console.log("Order submitted:", data, mockCart.items);
+
     setPlacingOrder(true);
     setTimeout(() => {
       setPlacingOrder(false);
@@ -159,21 +127,21 @@ const Checkout: React.FC = () => {
     }, 1200);
   };
 
-  // Shared input styling
-  const inputStyle: React.CSSProperties = {
-    backgroundColor: theme.white,
-    color: theme.text,
-    borderColor: theme.border,
-    borderRadius: 10,
-  };
-
-  // Error message helper
+  // Helper: small red error text under a field.
   const FieldError: React.FC<{ message?: string }> = ({ message }) =>
     message ? (
-      <div className="small mt-1" style={{ color: theme.accent }}>
+      <div className="small mt-1" style={{ color: theme.accent }} role="alert">
         {message}
       </div>
     ) : null;
+
+  // Shared style for the payment radio cards.
+  const radioCardStyle = (selected: boolean): React.CSSProperties => ({
+    border: `1px solid ${selected ? theme.accent : theme.border}`,
+    borderRadius: 10,
+    backgroundColor: selected ? theme.white : "transparent",
+    cursor: "pointer",
+  });
 
   return (
     <div
@@ -194,7 +162,9 @@ const Checkout: React.FC = () => {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate>
+        {/* noValidate disables the browser's built-in validation bubbles
+            so RHF's messages are the ones shown. */}
+        <form onSubmit={handleSubmit(onSubmit)} noValidate>
           <div className="row g-4">
             {/* ---------- Left column: delivery + payment ---------- */}
             <div className="col-lg-8">
@@ -205,117 +175,156 @@ const Checkout: React.FC = () => {
                 aria-labelledby="delivery-heading"
               >
                 <div className="card-body p-4">
-                  <h2
-                    className="h5 fw-bold mb-3"
-                    id="delivery-heading"
-                    style={{ color: theme.text }}
-                  >
+                  <h2 className="h5 fw-bold mb-3" id="delivery-heading">
                     Delivery Details
                   </h2>
 
                   <div className="row g-3">
+                    {/* Full Name */}
                     <div className="col-12 col-md-6">
                       <label htmlFor="fullName" className="form-label fw-semibold">
                         Full Name
                       </label>
                       <input
                         id="fullName"
-                        name="fullName"
                         type="text"
+                        autoComplete="name"
                         className="form-control"
                         style={inputStyle}
-                        value={form.fullName}
-                        onChange={handleChange}
-                        aria-invalid={submitted && !!errors.fullName}
+                        aria-invalid={!!errors.fullName}
+                        {...register("fullName", {
+                          required: "Full name is required.",
+                        })}
                       />
-                      {submitted && <FieldError message={errors.fullName} />}
+                      <FieldError message={errors.fullName?.message} />
                     </div>
 
+                    {/* Email */}
                     <div className="col-12 col-md-6">
                       <label htmlFor="email" className="form-label fw-semibold">
                         Email
                       </label>
                       <input
                         id="email"
-                        name="email"
                         type="email"
+                        autoComplete="email"
                         className="form-control"
                         style={inputStyle}
-                        value={form.email}
-                        onChange={handleChange}
-                        aria-invalid={submitted && !!errors.email}
+                        aria-invalid={!!errors.email}
+                        {...register("email", {
+                          required: "Email is required.",
+                          pattern: {
+                            value: /^\S+@\S+\.\S+$/,
+                            message: "Enter a valid email address.",
+                          },
+                        })}
                       />
-                      {submitted && <FieldError message={errors.email} />}
+                      <FieldError message={errors.email?.message} />
                     </div>
 
+                    {/* Phone */}
                     <div className="col-12 col-md-6">
                       <label htmlFor="phone" className="form-label fw-semibold">
                         Phone Number
                       </label>
                       <input
                         id="phone"
-                        name="phone"
                         type="tel"
+                        autoComplete="tel"
                         className="form-control"
                         style={inputStyle}
-                        value={form.phone}
-                        onChange={handleChange}
-                        aria-invalid={submitted && !!errors.phone}
+                        aria-invalid={!!errors.phone}
+                        {...register("phone", {
+                          required: "Phone number is required.",
+                          validate: (v) =>
+                            /^\d{7,15}$/.test(v.replace(/[\s()-]/g, "")) ||
+                            "Enter a valid phone number (7–15 digits).",
+                        })}
                       />
-                      {submitted && <FieldError message={errors.phone} />}
+                      <FieldError message={errors.phone?.message} />
                     </div>
 
-                    <div className="col-12 col-md-6">
+                    {/* City */}
+                    <div className="col-6 col-md-4">
+                      <label htmlFor="city" className="form-label fw-semibold">
+                        City
+                      </label>
+                      <input
+                        id="city"
+                        type="text"
+                        autoComplete="address-level2"
+                        className="form-control"
+                        style={inputStyle}
+                        aria-invalid={!!errors.city}
+                        {...register("city", {
+                          required: "City is required.",
+                        })}
+                      />
+                      <FieldError message={errors.city?.message} />
+                    </div>
+
+                    {/* State */}
+                    <div className="col-6 col-md-4">
+                      <label htmlFor="state" className="form-label fw-semibold">
+                        State
+                      </label>
+                      <input
+                        id="state"
+                        type="text"
+                        autoComplete="address-level1"
+                        className="form-control"
+                        style={inputStyle}
+                        aria-invalid={!!errors.state}
+                        {...register("state", {
+                          required: "State is required.",
+                        })}
+                      />
+                      <FieldError message={errors.state?.message} />
+                    </div>
+
+                    {/* Postal Code */}
+                    <div className="col-12 col-md-4">
                       <label htmlFor="postalCode" className="form-label fw-semibold">
                         Postal Code
                       </label>
                       <input
                         id="postalCode"
-                        name="postalCode"
                         type="text"
+                        autoComplete="postal-code"
                         className="form-control"
                         style={inputStyle}
-                        value={form.postalCode}
-                        onChange={handleChange}
-                        aria-invalid={submitted && !!errors.postalCode}
+                        aria-invalid={!!errors.postalCode}
+                        {...register("postalCode", {
+                          required: "Postal code is required.",
+                          pattern: {
+                            value: /^[A-Za-z0-9\s-]{3,10}$/,
+                            message: "Enter a valid postal code.",
+                          },
+                        })}
                       />
-                      {submitted && <FieldError message={errors.postalCode} />}
+                      <FieldError message={errors.postalCode?.message} />
                     </div>
 
+                    {/* Street Address */}
                     <div className="col-12">
                       <label htmlFor="addressLine" className="form-label fw-semibold">
                         Street Address
                       </label>
                       <input
                         id="addressLine"
-                        name="addressLine"
                         type="text"
+                        autoComplete="street-address"
                         className="form-control"
                         style={inputStyle}
-                        value={form.addressLine}
-                        onChange={handleChange}
-                        aria-invalid={submitted && !!errors.addressLine}
+                        aria-invalid={!!errors.addressLine}
+                        {...register("addressLine", {
+                          required: "Address is required.",
+                        })}
                       />
-                      {submitted && <FieldError message={errors.addressLine} />}
+                      <FieldError message={errors.addressLine?.message} />
                     </div>
 
-                    <div className="col-12 col-md-6">
-                      <label htmlFor="city" className="form-label fw-semibold">
-                        City
-                      </label>
-                      <input
-                        id="city"
-                        name="city"
-                        type="text"
-                        className="form-control"
-                        style={inputStyle}
-                        value={form.city}
-                        onChange={handleChange}
-                        aria-invalid={submitted && !!errors.city}
-                      />
-                      {submitted && <FieldError message={errors.city} />}
-                    </div>
-
+                    {/* Delivery Notes (optional) */}
                     <div className="col-12">
                       <label htmlFor="deliveryNotes" className="form-label fw-semibold">
                         Delivery Notes{" "}
@@ -323,12 +332,10 @@ const Checkout: React.FC = () => {
                       </label>
                       <textarea
                         id="deliveryNotes"
-                        name="deliveryNotes"
                         className="form-control"
                         rows={2}
                         style={inputStyle}
-                        value={form.deliveryNotes}
-                        onChange={handleChange}
+                        {...register("deliveryNotes")}
                       />
                     </div>
                   </div>
@@ -342,100 +349,157 @@ const Checkout: React.FC = () => {
                 aria-labelledby="payment-heading"
               >
                 <div className="card-body p-4">
-                  <h2
-                    className="h5 fw-bold mb-3"
-                    id="payment-heading"
-                    style={{ color: theme.text }}
-                  >
+                  <h2 className="h5 fw-bold mb-3" id="payment-heading">
                     Payment Method
                   </h2>
 
-                  <div className="d-flex flex-wrap gap-4 mb-3">
-                    <label className="d-flex align-items-center gap-2 fw-semibold">
-                      <input
-                        type="radio"
-                        name="paymentMethod"
-                        value="card"
-                        checked={form.paymentMethod === "card"}
-                        onChange={handleChange}
-                        style={{ accentColor: theme.accent }}
-                      />
-                      Credit / Debit Card
-                    </label>
-                    <label className="d-flex align-items-center gap-2 fw-semibold">
-                      <input
-                        type="radio"
-                        name="paymentMethod"
-                        value="cash"
-                        checked={form.paymentMethod === "cash"}
-                        onChange={handleChange}
-                        style={{ accentColor: theme.accent }}
-                      />
-                      Cash on Delivery
-                    </label>
+                  <div
+                    className="row g-2 mb-3"
+                    role="radiogroup"
+                    aria-label="Payment method"
+                  >
+                    {/* Card option */}
+                    <div className="col-12 col-sm-6">
+                      <label
+                        className="d-flex align-items-center gap-2 fw-semibold p-3 h-100"
+                        style={radioCardStyle(paymentMethod === "card")}
+                      >
+                        <input
+                          type="radio"
+                          value="card"
+                          style={{ accentColor: theme.accent }}
+                          {...register("paymentMethod")}
+                        />
+                        Credit / Debit Card
+                      </label>
+                    </div>
+
+                    {/* Cash option */}
+                    <div className="col-12 col-sm-6">
+                      <label
+                        className="d-flex align-items-center gap-2 fw-semibold p-3 h-100"
+                        style={radioCardStyle(paymentMethod === "cash")}
+                      >
+                        <input
+                          type="radio"
+                          value="cash"
+                          style={{ accentColor: theme.accent }}
+                          {...register("paymentMethod")}
+                        />
+                        Cash on Delivery
+                      </label>
+                    </div>
                   </div>
 
-                  {form.paymentMethod === "card" && (
+                  {/* Card fields only when "card" is selected */}
+                  {paymentMethod === "card" && (
                     <div className="row g-3">
+                      {/* Name on Card */}
+                      <div className="col-12">
+                        <label htmlFor="cardName" className="form-label fw-semibold">
+                          Name on Card
+                        </label>
+                        <input
+                          id="cardName"
+                          type="text"
+                          autoComplete="cc-name"
+                          className="form-control"
+                          style={inputStyle}
+                          aria-invalid={!!errors.cardName}
+                          {...register("cardName", {
+                            required: "Name on card is required.",
+                          })}
+                        />
+                        <FieldError message={errors.cardName?.message} />
+                      </div>
+
+                      {/* Card Number */}
                       <div className="col-12">
                         <label htmlFor="cardNumber" className="form-label fw-semibold">
                           Card Number
                         </label>
                         <input
                           id="cardNumber"
-                          name="cardNumber"
                           type="text"
                           inputMode="numeric"
+                          autoComplete="cc-number"
                           className="form-control"
                           placeholder="1234 5678 9012 3456"
+                          maxLength={23}
                           style={inputStyle}
-                          value={form.cardNumber}
-                          onChange={handleChange}
-                          aria-invalid={submitted && !!errors.cardNumber}
+                          aria-invalid={!!errors.cardNumber}
+                          {...register("cardNumber", {
+                            required: "Card number is required.",
+                            pattern: {
+                              value: /^\d{12,19}$/,
+                              message: "Enter a valid card number (12–19 digits).",
+                            },
+                          })}
                         />
-                        {submitted && <FieldError message={errors.cardNumber} />}
+                        <FieldError message={errors.cardNumber?.message} />
                       </div>
 
+                      {/* Expiry */}
                       <div className="col-6">
                         <label htmlFor="cardExpiry" className="form-label fw-semibold">
                           Expiry (MM/YY)
                         </label>
                         <input
                           id="cardExpiry"
-                          name="cardExpiry"
                           type="text"
+                          inputMode="numeric"
+                          autoComplete="cc-exp"
                           className="form-control"
                           placeholder="08/27"
+                          maxLength={5}
                           style={inputStyle}
-                          value={form.cardExpiry}
-                          onChange={handleChange}
-                          aria-invalid={submitted && !!errors.cardExpiry}
+                          aria-invalid={!!errors.cardExpiry}
+                          {...register("cardExpiry", {
+                            required: "Expiry date is required.",
+                            pattern: {
+                              value: /^(0[1-9]|1[0-2])\/\d{2}$/,
+                              message: "Use MM/YY format.",
+                            },
+                            validate: (v) => {
+                              const [mm, yy] = v.split("/").map(Number);
+                              const expiry = new Date(2000 + yy, mm, 0);
+                              return expiry >= new Date() || "Card has expired.";
+                            },
+                          })}
                         />
-                        {submitted && <FieldError message={errors.cardExpiry} />}
+                        <FieldError message={errors.cardExpiry?.message} />
                       </div>
 
+                      {/* CVC */}
                       <div className="col-6">
                         <label htmlFor="cardCvc" className="form-label fw-semibold">
                           CVC
                         </label>
                         <input
                           id="cardCvc"
-                          name="cardCvc"
                           type="text"
                           inputMode="numeric"
+                          autoComplete="cc-csc"
                           className="form-control"
                           placeholder="123"
+                          maxLength={4}
                           style={inputStyle}
-                          value={form.cardCvc}
-                          onChange={handleChange}
-                          aria-invalid={submitted && !!errors.cardCvc}
+                          aria-invalid={!!errors.cardCvc}
+                          {...register("cardCvc", {
+                            required: "CVC is required.",
+                            pattern: {
+                              value: /^\d{3,4}$/,
+                              message: "CVC must be 3–4 digits.",
+                            },
+                          })}
                         />
-                        {submitted && <FieldError message={errors.cardCvc} />}
+                        <FieldError message={errors.cardCvc?.message} />
                       </div>
                     </div>
                   )}
 
-                  {form.paymentMethod === "cash" && (
+                  {/* Cash message */}
+                  {paymentMethod === "cash" && (
                     <p className="mb-0" style={{ color: theme.muted }}>
                       Pay the driver in cash when your order arrives.
                     </p>
@@ -447,7 +511,7 @@ const Checkout: React.FC = () => {
             {/* ---------- Right column: order summary ---------- */}
             <div className="col-lg-4">
               <aside
-                className="card border-0 shadow-sm sticky-top"
+                className="card border-0 shadow sticky-top"
                 style={{
                   backgroundColor: theme.surface,
                   borderRadius: 12,
@@ -455,27 +519,35 @@ const Checkout: React.FC = () => {
                 }}
                 aria-labelledby="summary-heading"
               >
-                <div className="card-body p-4">
-                  <h2
-                    className="h5 fw-bold mb-3"
-                    id="summary-heading"
-                    style={{ color: theme.text }}
-                  >
+                {/* Header strip with bottom divider, matching Cart.tsx */}
+                <div
+                  className="px-4 py-3"
+                  style={{ borderBottom: `1px solid ${theme.border}` }}
+                >
+                  <h2 className="h5 fw-bold mb-0" id="summary-heading">
                     Order Summary
                   </h2>
+                </div>
 
+                <div className="card-body p-4">
+                  {/* Cart items */}
                   <ul className="list-unstyled mb-3">
                     {mockCart.items.map((item) => (
                       <li
                         key={item.id}
-                        className="d-flex justify-content-between mb-2 small"
+                        className="d-flex justify-content-between py-1 small"
                         style={{ color: theme.muted }}
                       >
                         <span>
                           {item.name}{" "}
-                          <span style={{ color: theme.text }}>× {item.quantity}</span>
+                          <span style={{ color: theme.text }}>
+                            × {item.quantity}
+                          </span>
                         </span>
-                        <span className="fw-semibold" style={{ color: theme.text }}>
+                        <span
+                          className="fw-semibold"
+                          style={{ color: theme.text }}
+                        >
                           ${(item.price * item.quantity).toFixed(2)}
                         </span>
                       </li>
@@ -484,8 +556,9 @@ const Checkout: React.FC = () => {
 
                   <hr style={{ borderColor: theme.border }} />
 
+                  {/* Fee rows */}
                   <div
-                    className="d-flex justify-content-between mb-2 small"
+                    className="d-flex justify-content-between py-1 small"
                     style={{ color: theme.muted }}
                   >
                     <span>Subtotal</span>
@@ -494,7 +567,7 @@ const Checkout: React.FC = () => {
                     </span>
                   </div>
                   <div
-                    className="d-flex justify-content-between mb-2 small"
+                    className="d-flex justify-content-between py-1 small"
                     style={{ color: theme.muted }}
                   >
                     <span>Delivery Fee</span>
@@ -503,7 +576,7 @@ const Checkout: React.FC = () => {
                     </span>
                   </div>
                   <div
-                    className="d-flex justify-content-between mb-3 small"
+                    className="d-flex justify-content-between py-1 small"
                     style={{ color: theme.muted }}
                   >
                     <span>Tax (8%)</span>
@@ -514,15 +587,20 @@ const Checkout: React.FC = () => {
 
                   <hr style={{ borderColor: theme.border }} />
 
+                  {/* Total */}
                   <div className="d-flex justify-content-between mb-4">
                     <span className="fw-bold" style={{ color: theme.text }}>
                       Total
                     </span>
-                    <span className="fw-bold fs-5" style={{ color: theme.text }}>
+                    <span
+                      className="fw-bold fs-5"
+                      style={{ color: theme.text }}
+                    >
                       ${total.toFixed(2)}
                     </span>
                   </div>
 
+                  {/* Submit */}
                   <button
                     type="submit"
                     className="btn w-100 fw-semibold py-2"
@@ -545,6 +623,7 @@ const Checkout: React.FC = () => {
                     {placingOrder ? "Placing Order…" : "Place Order"}
                   </button>
 
+                  {/* Back to cart */}
                   <div className="text-center mt-3">
                     <Link
                       to="/cart"
