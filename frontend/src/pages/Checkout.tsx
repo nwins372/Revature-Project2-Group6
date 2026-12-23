@@ -2,6 +2,9 @@
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
+// Pull the live shared cart + totals helper from Cart.tsx.
+// useSharedCart() re-renders this page whenever Cart.tsx mutates items.
+import { useSharedCart, calculateTotals } from "./Cart";
 
 // ---------- Theme (matches Home.tsx, Cart.tsx) ----------
 const theme = {
@@ -16,8 +19,6 @@ const theme = {
 };
 
 // ---------- Form values type ----------
-// Keys mirror the input `name` attributes below. RHF uses this type
-// to infer the shape of the form and the names of the fields.
 interface CheckoutForm {
   fullName: string;
   email: string;
@@ -34,19 +35,7 @@ interface CheckoutForm {
   cardCvc: string;
 }
 
-// ---------- Mock cart summary (replace with CartContext later) ----------
-const mockCart = {
-  items: [
-    { id: 1, name: "Margherita Pizza", quantity: 1, price: 12.99 },
-    { id: 2, name: "Chicken Tikka Masala", quantity: 2, price: 15.49 },
-    { id: 3, name: "Classic Cheeseburger", quantity: 1, price: 10.99 },
-  ],
-};
-
 // ---------- Full-bleed override (same as Cart.tsx) ----------
-// App.tsx wraps every route in <main className="container py-4">.
-// These styles pull this page out to the full viewport width so the
-// theme.background fills the screen, without touching App.tsx or global.css.
 const fullBleedStyle: React.CSSProperties = {
   width: "100vw",
   marginLeft: "calc(50% - 50vw)",
@@ -68,16 +57,8 @@ const inputStyle: React.CSSProperties = {
 // ---------- Component ----------
 const Checkout: React.FC = () => {
   const navigate = useNavigate();
-
-  // Tracks the "Placing Order…" loading state on the submit button.
-  // (Not part of the form values, so it stays in useState.)
   const [placingOrder, setPlacingOrder] = useState(false);
 
-  // useForm gives us:
-  //   register  → wires an input into RHF (name, ref, onChange, onBlur)
-  //   handleSubmit → wraps our submit handler; only runs it if validation passes
-  //   formState.errors → per-field error messages
-  //   watch → subscribe to a field's value (used for the payment method toggle)
   const {
     register,
     handleSubmit,
@@ -101,24 +82,17 @@ const Checkout: React.FC = () => {
     },
   });
 
-  // Watch the payment method so we can show/hide the card fields.
   const paymentMethod = watch("paymentMethod");
 
-  // ----- Derived totals (same logic as Cart.tsx) -----
-  const subtotal = mockCart.items.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
-  );
-  const deliveryFee = mockCart.items.length > 0 ? 2.99 : 0;
-  const tax = subtotal * 0.08;
-  const total = subtotal + deliveryFee + tax;
+  // ----- Live shared cart + totals -----
+  // This stays in sync with Cart.tsx: any add/remove/qty change there
+  // immediately updates `items`, `subtotal`, and `total` here.
+  const items = useSharedCart();
+  const { subtotal, deliveryFee, tax, total } = calculateTotals(items);
 
   // ----- Submit handler -----
-  // Only runs if all `register` validation rules pass.
   const onSubmit = (data: CheckoutForm) => {
-    // Simulate placing the order (replace with POST /api/orders later).
-    // `data` contains all form values, ready to send.
-    console.log("Order submitted:", data, mockCart.items);
+    console.log("Order submitted:", data, items);
 
     setPlacingOrder(true);
     setTimeout(() => {
@@ -162,8 +136,6 @@ const Checkout: React.FC = () => {
           </p>
         </div>
 
-        {/* noValidate disables the browser's built-in validation bubbles
-            so RHF's messages are the ones shown. */}
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
           <div className="row g-4">
             {/* ---------- Left column: delivery + payment ---------- */}
@@ -519,7 +491,6 @@ const Checkout: React.FC = () => {
                 }}
                 aria-labelledby="summary-heading"
               >
-                {/* Header strip with bottom divider, matching Cart.tsx */}
                 <div
                   className="px-4 py-3"
                   style={{ borderBottom: `1px solid ${theme.border}` }}
@@ -530,33 +501,38 @@ const Checkout: React.FC = () => {
                 </div>
 
                 <div className="card-body p-4">
-                  {/* Cart items */}
-                  <ul className="list-unstyled mb-3">
-                    {mockCart.items.map((item) => (
-                      <li
-                        key={item.id}
-                        className="d-flex justify-content-between py-1 small"
-                        style={{ color: theme.muted }}
-                      >
-                        <span>
-                          {item.name}{" "}
-                          <span style={{ color: theme.text }}>
-                            × {item.quantity}
-                          </span>
-                        </span>
-                        <span
-                          className="fw-semibold"
-                          style={{ color: theme.text }}
+                  {/* Cart items — live from the shared store */}
+                  {items.length === 0 ? (
+                    <p className="mb-3 small" style={{ color: theme.muted }}>
+                      Your cart is empty.
+                    </p>
+                  ) : (
+                    <ul className="list-unstyled mb-3">
+                      {items.map((item) => (
+                        <li
+                          key={item.id}
+                          className="d-flex justify-content-between py-1 small"
+                          style={{ color: theme.muted }}
                         >
-                          ${(item.price * item.quantity).toFixed(2)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+                          <span>
+                            {item.name}{" "}
+                            <span style={{ color: theme.text }}>
+                              × {item.quantity}
+                            </span>
+                          </span>
+                          <span
+                            className="fw-semibold"
+                            style={{ color: theme.text }}
+                          >
+                            ${(item.price * item.quantity).toFixed(2)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
 
                   <hr style={{ borderColor: theme.border }} />
 
-                  {/* Fee rows */}
                   <div
                     className="d-flex justify-content-between py-1 small"
                     style={{ color: theme.muted }}
@@ -587,7 +563,6 @@ const Checkout: React.FC = () => {
 
                   <hr style={{ borderColor: theme.border }} />
 
-                  {/* Total */}
                   <div className="d-flex justify-content-between mb-4">
                     <span className="fw-bold" style={{ color: theme.text }}>
                       Total
@@ -600,30 +575,28 @@ const Checkout: React.FC = () => {
                     </span>
                   </div>
 
-                  {/* Submit */}
                   <button
                     type="submit"
                     className="btn w-100 fw-semibold py-2"
-                    disabled={placingOrder}
+                    disabled={placingOrder || items.length === 0}
                     style={{
                       backgroundColor: theme.accent,
                       color: theme.white,
                       borderRadius: 10,
-                      opacity: placingOrder ? 0.75 : 1,
+                      opacity: placingOrder || items.length === 0 ? 0.75 : 1,
                     }}
                     onMouseOver={(e) => {
-                      if (!placingOrder)
+                      if (!placingOrder && items.length > 0)
                         e.currentTarget.style.backgroundColor = theme.accentHover;
                     }}
                     onMouseOut={(e) => {
-                      if (!placingOrder)
+                      if (!placingOrder && items.length > 0)
                         e.currentTarget.style.backgroundColor = theme.accent;
                     }}
                   >
                     {placingOrder ? "Placing Order…" : "Place Order"}
                   </button>
 
-                  {/* Back to cart */}
                   <div className="text-center mt-3">
                     <Link
                       to="/cart"
