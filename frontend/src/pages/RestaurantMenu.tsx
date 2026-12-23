@@ -48,6 +48,7 @@ const sampleDishes: Dish[] = [
 ];
 
 function RestaurantMenu() {
+  // Read the restaurant ID from the current route.
   const { restaurantId } = useParams();
   const [category, setCategory] = useState("all");
   const [priceRange, setPriceRange] = useState("all");
@@ -80,6 +81,11 @@ function RestaurantMenu() {
     setPriceRange("all");
     setVegFilter("all");
   };
+
+  // Send missing or malformed IDs to the 404 page instead of rendering a menu.
+  if (!restaurantId || !/^[1-9]\d*$/.test(restaurantId)) {
+    return <NotFound />;
+  }
 
   return (
     <section
