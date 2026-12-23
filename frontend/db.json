@@ -39,7 +39,7 @@
       "description": "Healthy plant-based meals, fresh salads, grain bowls, and smoothies.",
       "cuisine": "Healthy",
       "rating": 4.3,
-      "imageUrl": "https://images.unsplash.com/photo-1512621776951-a57141f2e724?w=800",
+      "imageUrl": "https://images.unsplash.com/photo-1652088085359-3112cebe2840?auto=format&fit=crop&w=800&q=80",
       "address": "321 Pine Street, San Francisco, CA",
       "deliveryTime": "20-25 min",
       "deliveryFee": 0
@@ -56,6 +56,9 @@
       "deliveryFee": 2.49
     }
   ],
+
+
+  
   "dishes": [
     {
       "id": 1,
