@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import NotFound from "./NotFound";
 
 const theme = {
   background: "#F7F3ED",
