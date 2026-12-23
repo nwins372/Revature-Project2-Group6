@@ -11,7 +11,6 @@ type Restaurant = {
   imageUrl: string;
   address: string;
   deliveryTime: string;
-  deliveryFee: number;
 };
 
 type Dish = {
@@ -19,10 +18,10 @@ type Dish = {
   price: number;
 };
 
-type SortOrder = "recommended" | "rating" | "deliveryFee" | "name";
+type SortOrder = "recommended" | "rating" | "name";
 
 function isSortOrder(value: string): value is SortOrder {
-  return ["recommended", "rating", "deliveryFee", "name"].includes(value);
+  return ["recommended", "rating", "name"].includes(value);
 }
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
@@ -36,9 +35,8 @@ function Restaurants() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCuisines, setSelectedCuisines] = useState<string[]>([]);
+  const [selectedCuisine, setSelectedCuisine] = useState("");
   const [minimumRating, setMinimumRating] = useState(0);
-  const [maximumDeliveryFee, setMaximumDeliveryFee] = useState(0);
   const [sortOrder, setSortOrder] = useState<SortOrder>("recommended");
 
   useEffect(() => {
@@ -57,14 +55,8 @@ function Restaurants() {
 
         const restaurantRecords: Restaurant[] = await restaurantsResponse.json();
         const dishRecords: Dish[] = await dishesResponse.json();
-        const availableDeliveryFee = Math.max(
-          0,
-          ...restaurantRecords.map((restaurant) => restaurant.deliveryFee),
-        );
-
         setRestaurants(restaurantRecords);
         setDishes(dishRecords);
-        setMaximumDeliveryFee(availableDeliveryFee);
       } catch (error) {
         if (controller.signal.aborted) {
           return;
@@ -88,10 +80,6 @@ function Restaurants() {
   const cuisines = Array.from(
     new Set(restaurants.map((restaurant) => restaurant.cuisine)),
   ).sort();
-  const maxAvailableDeliveryFee = Math.max(
-    0,
-    ...restaurants.map((restaurant) => restaurant.deliveryFee),
-  );
   const startingPrices = new Map<number, number>();
 
   dishes.forEach((dish) => {
@@ -110,56 +98,47 @@ function Restaurants() {
         .toLowerCase()
         .includes(normalizedSearch);
     const matchesCuisine =
-      selectedCuisines.length === 0 || selectedCuisines.includes(restaurant.cuisine);
+      selectedCuisine === "" || restaurant.cuisine === selectedCuisine;
 
     return (
       matchesSearch &&
       matchesCuisine &&
-      restaurant.rating >= minimumRating &&
-      restaurant.deliveryFee <= maximumDeliveryFee
+      restaurant.rating >= minimumRating
     );
   });
 
   if (sortOrder === "rating") {
     filteredRestaurants.sort((a, b) => b.rating - a.rating);
-  } else if (sortOrder === "deliveryFee") {
-    filteredRestaurants.sort((a, b) => a.deliveryFee - b.deliveryFee);
   } else if (sortOrder === "name") {
     filteredRestaurants.sort((a, b) => a.name.localeCompare(b.name));
   }
 
-  const toggleCuisine = (cuisine: string) => {
-    setSelectedCuisines((currentCuisines) =>
-      currentCuisines.includes(cuisine)
-        ? currentCuisines.filter((selectedCuisine) => selectedCuisine !== cuisine)
-        : [...currentCuisines, cuisine],
-    );
-  };
-
   const resetFilters = () => {
     setSearchTerm("");
-    setSelectedCuisines([]);
+    setSelectedCuisine("");
     setMinimumRating(0);
-    setMaximumDeliveryFee(maxAvailableDeliveryFee);
     setSortOrder("recommended");
   };
 
   if (isLoading) {
     return (
-      <section className="restaurants-page" aria-labelledby="restaurants-heading">
+      <section className="restaurants-page py-5" aria-labelledby="restaurants-heading">
+        <div className="container">
         <h1 className="restaurants-title h2 mb-3" id="restaurants-heading">
           Restaurants
         </h1>
         <p className="restaurant-loading mb-0" role="status">
           Loading restaurants…
         </p>
+        </div>
       </section>
     );
   }
 
   if (loadError) {
     return (
-      <section className="restaurants-page" aria-labelledby="restaurants-heading">
+      <section className="restaurants-page py-5" aria-labelledby="restaurants-heading">
+        <div className="container">
         <h1 className="restaurants-title h2 mb-3" id="restaurants-heading">
           Restaurants
         </h1>
@@ -167,12 +146,14 @@ function Restaurants() {
           {loadError} Start the mock API with <code>npm run api</code> from the
           frontend folder, then refresh this page.
         </div>
+        </div>
       </section>
     );
   }
 
   return (
-    <section className="restaurants-page" aria-labelledby="restaurants-heading">
+    <section className="restaurants-page py-5" aria-labelledby="restaurants-heading">
+      <div className="container">
       <header className="restaurants-header mb-4">
         <p className="restaurants-eyebrow mb-2">Find something delicious</p>
         <h1 className="restaurants-title mb-2" id="restaurants-heading">
@@ -184,7 +165,7 @@ function Restaurants() {
       </header>
 
       <div className="row g-3 align-items-end mb-4">
-        <div className="col-12 col-lg-8">
+        <div className="col-12">
           <label className="form-label fw-semibold" htmlFor="restaurant-search">
             Search restaurants
           </label>
@@ -202,69 +183,46 @@ function Restaurants() {
             />
           </div>
         </div>
-
-        <div className="col-12 col-lg-4">
-          <label className="form-label fw-semibold" htmlFor="restaurant-sort">
-            Sort by
-          </label>
-          <select
-            className="form-select restaurant-control"
-            id="restaurant-sort"
-            value={sortOrder}
-            onChange={(event) => {
-              const value = event.target.value;
-              if (isSortOrder(value)) {
-                setSortOrder(value);
-              }
-            }}
-          >
-            <option value="recommended">Recommended</option>
-            <option value="rating">Top rated</option>
-            <option value="deliveryFee">Delivery fee: low to high</option>
-            <option value="name">Name: A to Z</option>
-          </select>
-        </div>
       </div>
 
       <div className="row g-4">
-        <aside className="col-12 col-lg-3" aria-label="Restaurant filters">
+        <aside className="col-12 col-md-3" aria-label="Restaurant filters">
           <div className="restaurant-filter-panel">
-            <div className="d-flex justify-content-between align-items-center mb-3">
-              <h2 className="h5 fw-bold mb-0">Filters</h2>
-              <button
-                className="btn btn-link restaurant-reset p-0"
-                type="button"
-                onClick={resetFilters}
+            <h2 className="restaurant-filter-title">Filters</h2>
+            <div className="mb-4">
+              <label className="restaurant-filter-label" htmlFor="restaurant-cuisine">
+                Cuisine
+              </label>
+              <select
+                className="form-select restaurant-control"
+                id="restaurant-cuisine"
+                value={selectedCuisine}
+                onChange={(event) => setSelectedCuisine(event.target.value)}
               >
-                Reset
-              </button>
+                <option value="">All</option>
+                {cuisines.map((cuisine) => (
+                  <option key={cuisine} value={cuisine}>{cuisine}</option>
+                ))}
+              </select>
             </div>
-
-            <fieldset className="mb-4">
-              <legend className="restaurant-filter-label">Cuisine</legend>
-              {cuisines.map((cuisine) => {
-                const count = restaurants.filter(
-                  (restaurant) => restaurant.cuisine === cuisine,
-                ).length;
-
-                return (
-                  <label
-                    className="form-check d-flex align-items-center gap-2 mb-2"
-                    key={cuisine}
-                  >
-                    <input
-                      className="form-check-input mt-0"
-                      type="checkbox"
-                      checked={selectedCuisines.includes(cuisine)}
-                      onChange={() => toggleCuisine(cuisine)}
-                    />
-                    <span className="flex-grow-1">{cuisine}</span>
-                    <span className="restaurant-count-badge">{count}</span>
-                  </label>
-                );
-              })}
-            </fieldset>
-
+            <div className="mb-4">
+              <label className="restaurant-filter-label" htmlFor="restaurant-sort">
+                Sort by
+              </label>
+              <select
+                className="form-select restaurant-control"
+                id="restaurant-sort"
+                value={sortOrder}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  if (isSortOrder(value)) setSortOrder(value);
+                }}
+              >
+                <option value="recommended">Recommended</option>
+                <option value="rating">Top rated</option>
+                <option value="name">Name: A to Z</option>
+              </select>
+            </div>
             <div className="mb-4">
               <label className="restaurant-filter-label" htmlFor="minimum-rating">
                 Minimum rating
@@ -280,48 +238,23 @@ function Restaurants() {
                 <option value={4.5}>4.5 and up</option>
               </select>
             </div>
-
-            <div>
-              <label
-                className="restaurant-filter-label d-flex justify-content-between"
-                htmlFor="maximum-delivery-fee"
-              >
-                <span>Maximum delivery fee</span>
-                <span>{currencyFormatter.format(maximumDeliveryFee)}</span>
-              </label>
-              <input
-                className="form-range restaurant-range"
-                id="maximum-delivery-fee"
-                type="range"
-                min={0}
-                max={maxAvailableDeliveryFee}
-                step={0.01}
-                value={maximumDeliveryFee}
-                onChange={(event) => setMaximumDeliveryFee(Number(event.target.value))}
-              />
-              <div className="d-flex justify-content-between restaurant-range-labels">
-                <span>Free</span>
-                <span>{currencyFormatter.format(maxAvailableDeliveryFee)}</span>
-              </div>
-            </div>
+            <button
+              className="btn restaurant-menu-link w-100"
+              type="button"
+              onClick={resetFilters}
+            >
+              Clear filters
+            </button>
           </div>
         </aside>
-
-        <div className="col-12 col-lg-9">
-          <div className="d-flex justify-content-between align-items-center mb-3">
-            <p className="restaurant-results-count mb-0" aria-live="polite">
-              Showing <strong>{filteredRestaurants.length}</strong> of{" "}
-              <strong>{restaurants.length}</strong> restaurants
-            </p>
-          </div>
-
+        <div className="col-12 col-md-9">
           {filteredRestaurants.length > 0 ? (
             <div className="row g-3">
               {filteredRestaurants.map((restaurant) => {
                 const startingPrice = startingPrices.get(restaurant.id);
 
                 return (
-                  <div className="col-12 col-sm-6 col-xl-3" key={restaurant.id}>
+                  <div className="col-12 col-sm-6 col-xl-4" key={restaurant.id}>
                     <article className="card restaurant-card h-100 border-0 shadow-sm">
                       <img
                         className="restaurant-card-image"
@@ -357,11 +290,6 @@ function Restaurants() {
                                 ? "Menu pricing unavailable"
                                 : `Dishes from ${currencyFormatter.format(startingPrice)}`}
                             </span>
-                            <span>
-                              {restaurant.deliveryFee === 0
-                                ? "Free delivery"
-                                : `${currencyFormatter.format(restaurant.deliveryFee)} delivery`}
-                            </span>
                           </div>
                         </div>
 
@@ -392,7 +320,12 @@ function Restaurants() {
               </button>
             </div>
           )}
+          <p className="restaurant-results-count mt-3 mb-0" aria-live="polite">
+            Showing <strong>{filteredRestaurants.length}</strong> of{" "}
+            <strong>{restaurants.length}</strong> restaurants
+          </p>
         </div>
+      </div>
       </div>
     </section>
   );
