@@ -6,8 +6,8 @@ import {
   type ReactNode,
 } from "react";
 import type { AuthSession, User } from "../types/auth";
-import { authService } from "../services/authService";
-import { AuthServiceError } from "../services/authErrors";
+import { authService } from "../services/authService.ts";
+import { AuthServiceError } from "../services/authErrors.ts";
 
 const AUTH_STORAGE_KEY = "foodiehub_auth_session";
 
