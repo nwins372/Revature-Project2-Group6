@@ -1,0 +1,59 @@
+.home-page {
+  --foodie-bg: #F7F3ED;
+  --foodie-surface: #E8E1D8;
+  --foodie-accent: #D94A38;
+  --foodie-accent-hover: #B9362A;
+  --foodie-text: #292724;
+  --foodie-muted: #6F6A64;
+  --foodie-white: #FFFEFC;
+
+  width: 100vw;
+  min-height: calc(100vh - 3.5rem);
+  margin: -1.5rem 0;
+  margin-left: calc(50% - 50vw);
+  background-color: var(--foodie-bg);
+  color: var(--foodie-text);
+}
+
+.home-eyebrow,
+.home-link-text {
+  color: var(--foodie-accent);
+}
+
+.home-eyebrow {
+  letter-spacing: 0.08em;
+}
+
+.home-description {
+  max-width: 650px;
+  color: var(--foodie-muted);
+}
+
+.home-primary-link {
+  background-color: var(--foodie-accent);
+  border-color: var(--foodie-accent);
+  border-radius: 10px;
+  color: var(--foodie-white);
+}
+
+.home-primary-link:hover,
+.home-primary-link:active,
+.home-primary-link:focus-visible {
+  background-color: var(--foodie-accent-hover);
+  border-color: var(--foodie-accent-hover);
+  color: var(--foodie-white);
+}
+
+.home-primary-link:focus-visible {
+  box-shadow: 0 0 0 0.2rem rgb(217 74 56 / 30%);
+}
+
+.home-card {
+  background-color: var(--foodie-surface);
+  border-radius: 12px;
+  color: var(--foodie-text);
+}
+
+.home-card:hover {
+  color: var(--foodie-text);
+}
