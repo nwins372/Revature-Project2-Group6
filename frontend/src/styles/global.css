@@ -9,7 +9,10 @@ body {
 }
 
 .navbar > .container {
+  width: 100%;
   max-width: 1680px;
+  padding-right: 12px;
+  padding-left: 12px;
 }
 
 .navbar .nav-link:last-child {
