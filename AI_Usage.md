@@ -36,5 +36,3 @@ Set up Jest and React Testing Library for the authentication feature and add foc
 Prompt #9
 Move the auth feature test files into a shared frontend/src/tests directory, update their imports, and rerun the test suite.
 
-Prompt #2
-Ok continuing with this, I want you to update the restaurants.tsx file to display the list of resturants as per the guidelines. No backend stuff but you can use the db.json as your database to be shown on the resturants page. Use the style in the style.md file as reference
