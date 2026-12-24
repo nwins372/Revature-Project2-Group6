@@ -1,3 +1,4 @@
+/* Gives the login card and primary action the warm FoodieHub colors and accessible focus state. */
 .foodie-login-card {
   color: var(--foodie-text, #292724);
   background-color: var(--foodie-white, #fffefc);

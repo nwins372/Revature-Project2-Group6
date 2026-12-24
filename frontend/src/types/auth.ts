@@ -1,3 +1,4 @@
+// Defines the safe user and session shapes shared by the authentication flow.
 export interface User {
   id: number | string;
   name: string;

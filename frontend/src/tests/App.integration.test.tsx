@@ -1,3 +1,4 @@
+// Checks login redirects and the logged-in/logged-out Navbar states in the routed app.
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "../App";
@@ -23,6 +24,7 @@ const testSession: AuthSession = { user: testUser };
 const STORAGE_KEY = "foodiehub_auth_session";
 
 describe("authentication integration", () => {
+  // Reset storage, mocks, and URL so each route test starts without a saved login.
   beforeEach(() => {
     localStorage.clear();
     jest.clearAllMocks();

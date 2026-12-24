@@ -1,3 +1,4 @@
+// Checks that the mock service returns safe user data and distinguishes auth/server failures.
 import { AuthServiceError, InvalidCredentialsError } from "../services/authErrors";
 import { mockAuthService } from "../services/mockAuthService";
 
@@ -9,6 +10,7 @@ const mockUser = {
   role: "USER",
 };
 
+// Create the response fields the service reads so each test can simulate a chosen API outcome.
 function responseWith(body: unknown, status = 200): Response {
   return {
     ok: status >= 200 && status < 300,
@@ -18,6 +20,7 @@ function responseWith(body: unknown, status = 200): Response {
 }
 
 describe("mockAuthService", () => {
+  // Verify a successful sanitized lookup and distinct credential, network, and HTTP failures.
   beforeEach(() => {
     global.fetch = jest.fn();
   });

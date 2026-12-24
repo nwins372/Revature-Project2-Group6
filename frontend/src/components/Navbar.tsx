@@ -1,12 +1,16 @@
+// Shows the shared auth state and lets visitors navigate or log out from any page.
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import "../styles/Navbar.css";
 
+// Render app links and switch between Login and Logout based on shared authentication state.
 function Navbar() {
+  // Keep the mobile menu's open state local because no other component needs to control it.
   const [isExpanded, setIsExpanded] = useState(false);
   const { user, logout } = useAuth();
 
+  // Close the collapsed navigation after a link or logout action is chosen.
   const closeMenu = () => setIsExpanded(false);
 
   return (
@@ -106,6 +110,7 @@ function Navbar() {
                 className="nav-link foodie-nav-pill foodie-nav-logout"
                 type="button"
                 onClick={() => {
+                  // Clear shared authentication state and dismiss the mobile menu together.
                   logout();
                   closeMenu();
                 }}

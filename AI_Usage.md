@@ -36,3 +36,9 @@ Set up Jest and React Testing Library for the authentication feature and add foc
 Prompt #9
 Move the auth feature test files into a shared frontend/src/tests directory, update their imports, and rerun the test suite.
 
+Prompt #10
+Add brief responsibility and rationale comments to the login feature files and tests, clarify React/TypeScript concepts, and correct any outdated comments without changing behavior or formatting.
+
+Prompt #11
+Expand comments to explain the purpose and behavior of each login feature function and test helper without changing implementation.
+

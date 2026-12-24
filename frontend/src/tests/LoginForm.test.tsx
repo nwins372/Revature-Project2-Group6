@@ -1,3 +1,4 @@
+// Checks login form validation, submission, busy state, and user-facing error messages.
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AuthProvider } from "../context/AuthContext";
@@ -24,6 +25,7 @@ const testSession: AuthSession = {
   },
 };
 
+// Render the form with its required provider and return the callback used to check success.
 function renderLoginForm(onLoginSuccess = jest.fn()) {
   return {
     onLoginSuccess,
@@ -35,6 +37,7 @@ function renderLoginForm(onLoginSuccess = jest.fn()) {
   };
 }
 
+// Fill both fields and submit an email with spaces to exercise normalization and login submission.
 async function submitValidCredentials() {
   await userEvent.type(await screen.findByLabelText("Email"), " test@example.com ");
   await userEvent.type(screen.getByLabelText("Password"), "password123");
@@ -42,6 +45,7 @@ async function submitValidCredentials() {
 }
 
 describe("LoginForm", () => {
+  // Check required-field feedback, successful normalized submission, errors, and pending-submit protection.
   beforeEach(() => {
     localStorage.clear();
     jest.clearAllMocks();

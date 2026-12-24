@@ -1,3 +1,4 @@
+// Checks context login/logout, session restoration, and storage behavior during failures.
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { AuthProvider, useAuth } from "../context/AuthContext";
 import { AuthServiceError } from "../services/authErrors";
@@ -22,6 +23,7 @@ const testUser: User = {
 const testSession: AuthSession = { user: testUser };
 const STORAGE_KEY = "foodiehub_auth_session";
 
+// Display auth state and expose login/logout buttons so provider behavior can be tested through UI.
 function AuthControls() {
   const { user, loading, login, logout } = useAuth();
 
@@ -34,6 +36,7 @@ function AuthControls() {
   );
 }
 
+// Render the test controls under AuthProvider, which is required for useAuth to work.
 function renderAuthProvider() {
   return render(
     <AuthProvider>
@@ -43,6 +46,7 @@ function renderAuthProvider() {
 }
 
 describe("AuthContext", () => {
+  // Check login/logout persistence and restoration outcomes for valid, stale, and unreachable sessions.
   beforeEach(() => {
     localStorage.clear();
     jest.clearAllMocks();
