@@ -4,7 +4,6 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import Cart, { __resetCartForTests } from "../pages/Cart";
-import "@testing-library/jest-dom";
 
 // Cart renders <Link> so it needs a Router wrapper.
 function renderCart() {

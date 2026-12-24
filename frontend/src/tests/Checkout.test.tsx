@@ -5,7 +5,6 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import Checkout from "../pages/Checkout";
 import { __resetCartForTests, __setCartForTests } from "../pages/Cart";
-import "@testing-library/jest-dom";
 
 // Render Checkout with a route so navigation on submit can be observed.
 function renderCheckout() {
