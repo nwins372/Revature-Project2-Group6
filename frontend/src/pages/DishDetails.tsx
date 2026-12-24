@@ -25,7 +25,7 @@ function DishDetails() {
       className="home-page py-5"
       style={{ backgroundColor: theme.background, color: theme.text }}
     >
-      <div className="container">
+         <div className="container text-start">
         {!dish ? (
           <>
             <h1 className="display-5 fw-bold mb-3">Dish not found</h1>
@@ -35,13 +35,15 @@ function DishDetails() {
           </>
         ) : (
           <>
-            <Link
-              to={`/restaurants/${dish.restaurantId}`}
-              className="d-inline-block fw-bold text-decoration-none mb-4"
-              style={{ color: theme.accent }}
-            >
-              ← Back to menu
-            </Link>
+                        <div className="w-100 text-start mb-4">
+              <Link
+                to={`/restaurants/${dish.restaurantId}`}
+                className="fw-bold text-decoration-none"
+                style={{ color: theme.accent }}
+              >
+                ← Back to menu
+              </Link>
+            </div>
 
             <div className="row g-5">
               <div className="col-12 col-md-6">
@@ -73,23 +75,24 @@ function DishDetails() {
                 <p className="fs-3 fw-bold" style={{ color: theme.accent }}>
                   ${dish.price.toFixed(2)}
                 </p>
-
-                <label className="form-label" htmlFor="quantity">
-                  Quantity
-                </label>
-                <select
-                  id="quantity"
-                  className="form-select mb-4"
-                  style={{ maxWidth: "120px" }}
-                  value={quantity}
-                  onChange={(e) => setQuantity(Number(e.target.value))}
-                >
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <option key={n} value={n}>
-                      {n}
-                    </option>
-                  ))}
-                </select>
+                <div className="mb-4">
+                  <label className="form-label d-block" htmlFor="quantity">
+                    Quantity
+                  </label>
+                  <select
+                    id="quantity"
+                    className="form-select form-select-lg d-block"
+                    style={{ maxWidth: "160px" }}
+                    value={quantity}
+                    onChange={(e) => setQuantity(Number(e.target.value))}
+                  >
+                    {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+                      <option key={n} value={n}>
+                        {n}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
                 <button
                   type="button"
