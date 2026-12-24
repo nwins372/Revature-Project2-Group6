@@ -1,3 +1,4 @@
+// Wraps the Navbar and routes in one provider so both use the same authentication state.
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import { AuthProvider } from "./context/AuthContext";
@@ -11,6 +12,7 @@ import Checkout from "./pages/Checkout";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./routes/ProtectedRoute";
 
+// Set up browser routing and share one auth provider with the Navbar and every route.
 function App() {
   return (
     <BrowserRouter>

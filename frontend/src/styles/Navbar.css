@@ -1,3 +1,4 @@
+/* Styles the FoodieHub navigation pills and keeps their collapsed layout usable on mobile. */
 :root {
   --foodie-accent: #d94a38;
   --foodie-accent-hover: #b9362a;
