@@ -11,7 +11,7 @@ const theme = {
   muted: "#6F6A64",
 };
 
-interface Dish {
+export interface Dish {
   id: number;
   restaurantId: number;
   name: string;
@@ -31,7 +31,7 @@ const restaurantNames: Record<number, string> = {
   5: "Spice Route",
 };
 
-const sampleDishes: Dish[] = [
+export const sampleDishes: Dish[] = [
   { id: 1, restaurantId: 1, name: "Margherita Pizza", description: "Classic Neapolitan pizza topped with fresh mozzarella, tomato sauce, basil, and olive oil.", price: 13.99, category: "Pizza", vegetarian: true, imageUrl: "https://images.unsplash.com/photo-1579751626657-72bc17010498?w=800" },
   { id: 2, restaurantId: 1, name: "Pepperoni Pizza", description: "Wood-fired pizza topped with spicy pepperoni, mozzarella cheese, and our signature tomato sauce.", price: 15.99, category: "Pizza", vegetarian: false, imageUrl: "https://images.unsplash.com/photo-1628840042765-356cda07504e?w=800" },
   { id: 3, restaurantId: 1, name: "Spaghetti Carbonara", description: "Traditional Italian pasta with creamy egg sauce, parmesan cheese, and crispy pancetta.", price: 17.99, category: "Pasta", vegetarian: false, imageUrl: "https://images.unsplash.com/photo-1612874742237-6526221588e3?w=800" },
