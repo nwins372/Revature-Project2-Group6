@@ -1,5 +1,5 @@
 // src/pages/Cart.tsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 
 // ---------- Theme (matches Home.tsx) ----------
@@ -15,7 +15,7 @@ const theme = {
 };
 
 // ---------- Types ----------
-interface CartItem {
+export interface CartItem {
   id: number;
   dishId: number;
   name: string;
@@ -26,8 +26,9 @@ interface CartItem {
   restaurantName: string;
 }
 
-// ---------- Mock data (replace with CartContext later) ----------
-const initialItems: CartItem[] = [
+// ---------- Initial mock data ----------
+// Seeds the shared store below. Replace with CartContext later.
+const initialCartItems: CartItem[] = [
   {
     id: 1,
     dishId: 101,
@@ -63,10 +64,59 @@ const initialItems: CartItem[] = [
   },
 ];
 
+// ---------- Shared totals helper ----------
+// Both Cart.tsx and Checkout.tsx use this, so totals can't drift.
+export const DELIVERY_FEE = 2.99;
+export const TAX_RATE = 0.08;
+
+export function calculateTotals(items: CartItem[]) {
+  const subtotal = items.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  );
+  const deliveryFee = items.length > 0 ? DELIVERY_FEE : 0;
+  const tax = subtotal * TAX_RATE;
+  const total = subtotal + deliveryFee + tax;
+  return { subtotal, deliveryFee, tax, total };
+}
+
+// ---------- Module-level cart store (shared live state) ----------
+// A tiny pub/sub so Cart.tsx and Checkout.tsx share the SAME live cart
+// without a context, provider, or edits to App.tsx.
+// When CartContext lands later, delete this block and replace it with
+// `useContext(CartContext)` — the pages' code won't change.
+type Listener = () => void;
+
+let currentItems: CartItem[] = initialCartItems;
+const listeners = new Set<Listener>();
+
+export function setCartItems(next: CartItem[]) {
+  currentItems = next;
+  listeners.forEach((l) => l());
+}
+
+function subscribeCart(listener: Listener): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+// Hook used by any page that wants to read the live cart.
+export function useSharedCart(): CartItem[] {
+  const [items, setItems] = useState<CartItem[]>(currentItems);
+
+  useEffect(() => {
+    // Re-sync on mount in case the store changed while this page was unmounted.
+    setItems([...currentItems]);
+    const unsub = subscribeCart(() => setItems([...currentItems]));
+    return unsub;
+  }, []);
+
+  return items;
+}
+
 // ---------- Full-bleed page wrapper ----------
-// App.tsx wraps every route in <main className="container py-4">.
-// These styles pull the page out to the full viewport so theme.background
-// fills the screen, without touching App.tsx or global.css.
 const fullBleedStyle: React.CSSProperties = {
   width: "100vw",
   marginLeft: "calc(50% - 50vw)",
@@ -79,20 +129,21 @@ const fullBleedStyle: React.CSSProperties = {
 
 // ---------- Component ----------
 const Cart: React.FC = () => {
-  const [items, setItems] = useState<CartItem[]>(initialItems);
+  // Read the live shared cart — updates whenever any page mutates it.
+  const items = useSharedCart();
 
   // ----- Handlers (mock logic – replace with CartContext/API calls) -----
   const handleIncrease = (id: number) => {
-    setItems((prev) =>
-      prev.map((item) =>
+    setCartItems(
+      currentItems.map((item) =>
         item.id === id ? { ...item, quantity: item.quantity + 1 } : item
       )
     );
   };
 
   const handleDecrease = (id: number) => {
-    setItems((prev) =>
-      prev
+    setCartItems(
+      currentItems
         .map((item) =>
           item.id === id ? { ...item, quantity: item.quantity - 1 } : item
         )
@@ -101,23 +152,17 @@ const Cart: React.FC = () => {
   };
 
   const handleRemove = (id: number) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
+    setCartItems(currentItems.filter((item) => item.id !== id));
   };
 
   const handleClearCart = () => {
     if (window.confirm("Remove all items from your cart?")) {
-      setItems([]);
+      setCartItems([]);
     }
   };
 
   // ----- Derived values -----
-  const subtotal = items.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
-  );
-  const deliveryFee = items.length > 0 ? 2.99 : 0;
-  const tax = subtotal * 0.08;
-  const total = subtotal + deliveryFee + tax;
+  const { subtotal, deliveryFee, tax, total } = calculateTotals(items);
 
   // ----- Empty state -----
   if (items.length === 0) {
@@ -189,8 +234,6 @@ const Cart: React.FC = () => {
           >
             Your Cart
           </h1>
-          {/* Secondary action: muted by default, accent on hover, so it
-              doesn't compete with the primary checkout button. */}
           <button
             type="button"
             className="btn btn-link text-decoration-none p-0 fw-semibold"
@@ -215,7 +258,6 @@ const Cart: React.FC = () => {
                 >
                   <div className="card-body p-3">
                     <div className="row g-3 align-items-center">
-                      {/* Thumbnail: larger on desktop, smaller on mobile */}
                       <div className="col-3 col-sm-2">
                         <img
                           src={item.image}
@@ -230,7 +272,6 @@ const Cart: React.FC = () => {
                         />
                       </div>
 
-                      {/* Name, description, restaurant chip, unit price, line total */}
                       <div className="col-9 col-sm-6">
                         <h6
                           className="fw-bold mb-1"
@@ -244,7 +285,6 @@ const Cart: React.FC = () => {
                         >
                           {item.description}
                         </p>
-                        {/* Restaurant as a small chip instead of bare text */}
                         <span
                           className="d-inline-block small fw-semibold px-2 py-1 mb-1"
                           style={{
@@ -256,10 +296,7 @@ const Cart: React.FC = () => {
                           {item.restaurantName}
                         </span>
 
-                        {/* Unit price and line total grouped together */}
-                        <div
-                          className="d-flex flex-wrap align-items-baseline gap-2 mt-1"
-                        >
+                        <div className="d-flex flex-wrap align-items-baseline gap-2 mt-1">
                           <span
                             className="fw-semibold"
                             style={{ color: theme.text }}
@@ -280,11 +317,8 @@ const Cart: React.FC = () => {
                         </div>
                       </div>
 
-                      {/* Quantity stepper + remove, aligned right */}
                       <div className="col-12 col-sm-4">
                         <div className="d-flex align-items-center justify-content-between justify-content-sm-end gap-3">
-                          {/* Stepper: background fill + border instead of pure white,
-                              accent-colored +/− on hover */}
                           <div
                             className="d-inline-flex align-items-center border"
                             style={{
@@ -367,8 +401,6 @@ const Cart: React.FC = () => {
 
           {/* ---------- Right column: order summary ---------- */}
           <div className="col-lg-4">
-            {/* Summary card: slightly stronger shadow and a header strip so
-                it reads as the "checkout" panel, not just another item card. */}
             <div
               className="card border-0 shadow sticky-top"
               style={{
@@ -377,7 +409,6 @@ const Cart: React.FC = () => {
                 top: 88,
               }}
             >
-              {/* Header strip with bottom divider */}
               <div
                 className="px-4 py-3"
                 style={{
@@ -390,20 +421,28 @@ const Cart: React.FC = () => {
               </div>
 
               <div className="card-body p-4">
-                {/* Fee breakdown: tightened spacing using py-1 per row */}
-                <div className="d-flex justify-content-between py-1 small" style={{ color: theme.muted }}>
+                <div
+                  className="d-flex justify-content-between py-1 small"
+                  style={{ color: theme.muted }}
+                >
                   <span>Subtotal</span>
                   <span className="fw-semibold" style={{ color: theme.text }}>
                     ${subtotal.toFixed(2)}
                   </span>
                 </div>
-                <div className="d-flex justify-content-between py-1 small" style={{ color: theme.muted }}>
+                <div
+                  className="d-flex justify-content-between py-1 small"
+                  style={{ color: theme.muted }}
+                >
                   <span>Delivery Fee</span>
                   <span className="fw-semibold" style={{ color: theme.text }}>
                     ${deliveryFee.toFixed(2)}
                   </span>
                 </div>
-                <div className="d-flex justify-content-between py-1 small" style={{ color: theme.muted }}>
+                <div
+                  className="d-flex justify-content-between py-1 small"
+                  style={{ color: theme.muted }}
+                >
                   <span>Tax (8%)</span>
                   <span className="fw-semibold" style={{ color: theme.text }}>
                     ${tax.toFixed(2)}
@@ -421,7 +460,6 @@ const Cart: React.FC = () => {
                   </span>
                 </div>
 
-                {/* Login precondition shown ABOVE the button */}
                 <p
                   className="text-center small mb-2"
                   style={{ color: theme.muted }}

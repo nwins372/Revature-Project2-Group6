@@ -13,6 +13,7 @@
   margin-left: calc(50% - 50vw);
   background-color: var(--foodie-bg);
   color: var(--foodie-text);
+  text-align: center;
 }
 
 .home-eyebrow,
@@ -26,6 +27,8 @@
 
 .home-description {
   max-width: 650px;
+  margin-right: auto;
+  margin-left: auto;
   color: var(--foodie-muted);
 }
 
