@@ -25,13 +25,13 @@ Work in teams of 3–4. Each member owns at least one feature.
 
 ### Pages to Build
 
-1. **Home** – Welcome page with links to restaurants.
+1. **Home** – Welcome page with links to restaurants. (Zayd)
 2. **Restaurants** – List with search and filter (cuisine, rating). (Zayd)
-3. **Restaurant Menu** – Dishes of one restaurant, filter by category, price, or veg/non-veg.
-4. **Dish Details** – Details of one dish with an Add to Cart button.
-5. **Login** – Simple login form.
-6. **Cart and Checkout** – Visible only after login.
-7. **Not Found** – Shown for unknown URLs.
+3. **Restaurant Menu** – Dishes of one restaurant, filter by category, price, or veg/non-veg. (Aracely)
+4. **Dish Details** – Details of one dish with an Add to Cart button. (Aracely)
+5. **Login** – Simple login form. (Jamal)
+6. **Cart and Checkout** – Visible only after login. (Winston)
+7. **Not Found** – Shown for unknown URLs. (Jamal)
 
 ### Instructions
 
