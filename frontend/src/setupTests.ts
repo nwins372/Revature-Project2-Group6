@@ -1,5 +1,5 @@
-import "@testing-library/jest-dom";
-import { TextEncoder, TextDecoder } from "util";
+// Supply web encoding APIs required by React Router in the Jest environment.
+import { TextDecoder, TextEncoder } from "util";
 
 if (typeof global.TextEncoder === "undefined") {
   global.TextEncoder = TextEncoder as unknown as typeof global.TextEncoder;

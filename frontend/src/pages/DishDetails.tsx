@@ -35,7 +35,7 @@ function DishDetails() {
           </>
         ) : (
           <>
-                        <div className="w-100 text-start mb-4">
+            <div className="w-100 text-start mb-4">
               <Link
                 to={`/restaurants/${dish.restaurantId}`}
                 className="fw-bold text-decoration-none"

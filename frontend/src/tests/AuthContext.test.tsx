@@ -1,4 +1,5 @@
 // Checks context login/logout, session restoration, and storage behavior during failures.
+import "@testing-library/jest-dom";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { AuthProvider, useAuth } from "../context/AuthContext";
 import { AuthServiceError } from "../services/authErrors";

@@ -1,4 +1,5 @@
 // Checks login form validation, submission, busy state, and user-facing error messages.
+import "@testing-library/jest-dom";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AuthProvider } from "../context/AuthContext";

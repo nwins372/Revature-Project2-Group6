@@ -1,4 +1,6 @@
 // Checks login redirects and the logged-in/logged-out Navbar states in the routed app.
+import "../setupTests";
+import "@testing-library/jest-dom";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "../App";
