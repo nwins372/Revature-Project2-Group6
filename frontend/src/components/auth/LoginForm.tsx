@@ -1,3 +1,4 @@
+// Collects credentials, validates them, and reports login results without making API calls.
 import { useState, type FormEvent } from "react";
 import { useAuth } from "../../context/AuthContext";
 import {
@@ -17,7 +18,9 @@ interface ValidationErrors {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Render controlled credential fields and connect successful submission to the page's navigation.
 function LoginForm({ onLoginSuccess }: LoginFormProps) {
+  // Read shared auth actions while keeping field values local as controlled React state.
   const { login, loading } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -29,6 +32,7 @@ function LoginForm({ onLoginSuccess }: LoginFormProps) {
   const [formError, setFormError] = useState("");
   const isBusy = isSubmitting || loading;
 
+  // Prevent a page reload, validate normalized inputs, call context login, and show service errors.
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -36,6 +40,7 @@ function LoginForm({ onLoginSuccess }: LoginFormProps) {
       return;
     }
 
+    // Normalize outer whitespace before validation and lookup so pasted addresses still match.
     const trimmedEmail = email.trim();
     setEmail(trimmedEmail);
     setFormError("");
@@ -99,6 +104,7 @@ function LoginForm({ onLoginSuccess }: LoginFormProps) {
           aria-invalid={Boolean(validationErrors.email)}
           aria-describedby={validationErrors.email ? "login-email-error" : undefined}
           onChange={(event) => {
+            // Clear stale email and form errors as soon as the user edits the address.
             setEmail(event.target.value);
             setValidationErrors((current) => ({ ...current, email: "" }));
             setFormError("");
@@ -124,6 +130,7 @@ function LoginForm({ onLoginSuccess }: LoginFormProps) {
           aria-invalid={Boolean(validationErrors.password)}
           aria-describedby={validationErrors.password ? "login-password-error" : undefined}
           onChange={(event) => {
+            // Clear stale password and form errors as soon as the user edits the password.
             setPassword(event.target.value);
             setValidationErrors((current) => ({ ...current, password: "" }));
             setFormError("");

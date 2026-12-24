@@ -1,3 +1,4 @@
+// Implements local demo authentication with json-server; plaintext passwords here are not secure.
 import type { AuthSession, User } from "../types/auth";
 import type { AuthService } from "./authService";
 import { AuthServiceError, InvalidCredentialsError } from "./authErrors";
@@ -9,6 +10,7 @@ interface MockUser extends User {
 const API_BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:3001";
 const USERS_ENDPOINT = `${API_BASE_URL.replace(/\/+$/, "")}/users`;
 
+// Narrow untrusted JSON only when it has every field required by the mock auth flow.
 function isMockUser(value: unknown): value is MockUser {
   if (typeof value !== "object" || value === null) {
     return false;
@@ -24,6 +26,7 @@ function isMockUser(value: unknown): value is MockUser {
   );
 }
 
+// Convert a mock record to the public user model and omit its plaintext password.
 function toUser(mockUser: MockUser): User {
   return {
     id: mockUser.id,
@@ -33,6 +36,7 @@ function toUser(mockUser: MockUser): User {
   };
 }
 
+// Query json-server by email and convert transport, HTTP, and malformed-response failures to service errors.
 async function getUsersByEmail(email: string): Promise<MockUser[]> {
   const url = new URL(USERS_ENDPOINT);
   url.searchParams.set("email", email);
@@ -67,6 +71,7 @@ async function getUsersByEmail(email: string): Promise<MockUser[]> {
 }
 
 export const mockAuthService: AuthService = {
+  // Verify the password for the matching email and return a safe session or a credential error.
   async login(email, password): Promise<AuthSession> {
     const users = await getUsersByEmail(email);
     const matchingUser = users.find((user) => user.password === password);
@@ -78,6 +83,7 @@ export const mockAuthService: AuthService = {
     return { user: toUser(matchingUser) };
   },
 
+  // Recheck saved identity by ID and email; return null when that account no longer exists.
   async restoreSession(session): Promise<User | null> {
     const users = await getUsersByEmail(session.user.email);
     const matchingUser = users.find(
