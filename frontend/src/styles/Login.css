@@ -1,0 +1,29 @@
+/* Gives the login card and primary action the warm FoodieHub colors and accessible focus state. */
+.foodie-login-card {
+  color: var(--foodie-text, #292724);
+  background-color: var(--foodie-white, #fffefc);
+  border: 1px solid var(--foodie-border, #d5cdc3);
+  border-radius: 14px;
+}
+
+.foodie-login-description {
+  color: #6f6a64;
+}
+
+.foodie-login-button.btn {
+  color: var(--foodie-white, #fffefc);
+  background-color: var(--foodie-accent, #d94a38);
+  border-color: var(--foodie-accent, #d94a38);
+  font-weight: 600;
+}
+
+.foodie-login-button.btn:hover,
+.foodie-login-button.btn:focus-visible {
+  color: var(--foodie-white, #fffefc);
+  background-color: var(--foodie-accent-hover, #b9362a);
+  border-color: var(--foodie-accent-hover, #b9362a);
+}
+
+.foodie-login-button.btn:focus-visible {
+  box-shadow: 0 0 0 0.2rem rgb(217 74 56 / 25%);
+}
