@@ -1,6 +1,9 @@
-// Registers shared DOM matchers and encoding APIs needed by tests in jsdom.
 import "@testing-library/jest-dom";
-import { TextDecoder, TextEncoder } from "util";
+import { TextEncoder, TextDecoder } from "util";
 
-// Make the Node encoding APIs available to browser-like tests that expect them globally.
-Object.assign(global, { TextDecoder, TextEncoder });
+if (typeof global.TextEncoder === "undefined") {
+  global.TextEncoder = TextEncoder as unknown as typeof global.TextEncoder;
+}
+if (typeof global.TextDecoder === "undefined") {
+  global.TextDecoder = TextDecoder as unknown as typeof global.TextDecoder;
+}
