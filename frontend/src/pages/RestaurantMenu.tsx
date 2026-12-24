@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import NotFound from "./NotFound";
+import "../styles/Restaurants.css";
 
 const theme = {
   background: "#F7F3ED",
@@ -110,7 +111,7 @@ function RestaurantMenu() {
         <div className="row g-4">
           <aside className="col-12 col-lg-3">
             <div
-              className="card border-0 shadow-sm p-4"
+              className="card h-100 border-0 shadow-sm p-4"
               style={{ backgroundColor: theme.surface, borderRadius: "12px" }}
             >
               <h2 className="h5 fw-bold mb-3">Filters</h2>
@@ -162,7 +163,7 @@ function RestaurantMenu() {
 
               <button
                 type="button"
-                className="btn btn-outline-secondary"
+                className="btn restaurant-menu-link"
                 onClick={clearFilters}
               >
                 Clear filters
@@ -170,12 +171,12 @@ function RestaurantMenu() {
             </div>
           </aside>
 
-          <div className="col-12 col-lg-9">
+          <div className="col-12 col-lg-9 d-flex flex-column">
             {filteredDishes.length === 0 && (
               <p>No dishes match your filters.</p>
             )}
 
-            <div className="row g-4">
+            <div className="row g-4 flex-grow-1">
               {filteredDishes.map((dish) => (
                 <div className="col-12 col-md-6 col-xl-4" key={dish.id}>
                   <Link

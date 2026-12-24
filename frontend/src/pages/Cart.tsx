@@ -494,3 +494,13 @@ const Cart: React.FC = () => {
 };
 
 export default Cart;
+
+export function __resetCartForTests() {
+  currentItems = initialCartItems;
+  listeners.forEach((l) => l());
+}
+
+export function __setCartForTests(items: CartItem[]) {
+  currentItems = items;
+  listeners.forEach((l) => l());
+}

@@ -1,3 +1,4 @@
+// Shares the current user across the app and safely restores sessions from browser storage.
 import {
   createContext,
   useContext,
@@ -21,10 +22,12 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+// Check whether an unknown value is an object before reading any of its fields.
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+// Confirm saved data has the required user fields and only a string token when one is present.
 function isAuthSession(value: unknown): value is AuthSession {
   if (!isRecord(value) || !isRecord(value.user)) {
     return false;
@@ -44,6 +47,7 @@ function isAuthSession(value: unknown): value is AuthSession {
   );
 }
 
+// Copy only public profile fields so extra service data cannot become part of the app's user state.
 function sanitizeUser(user: User): User {
   return {
     id: user.id,
@@ -53,6 +57,7 @@ function sanitizeUser(user: User): User {
   };
 }
 
+// Build a new session from the safe user shape and optional token before it is saved.
 function sanitizeSession(session: AuthSession): AuthSession {
   return {
     user: sanitizeUser(session.user),
@@ -60,6 +65,7 @@ function sanitizeSession(session: AuthSession): AuthSession {
   };
 }
 
+// Remove this app's saved session and report storage errors rather than silently hiding them.
 function clearStoredSession(): void {
   try {
     window.localStorage.removeItem(AUTH_STORAGE_KEY);
@@ -68,6 +74,7 @@ function clearStoredSession(): void {
   }
 }
 
+// Parse and validate the saved value; discard corrupt data so it cannot break provider startup.
 function readStoredSession(): AuthSession | null {
   let serializedSession: string | null;
 
@@ -98,15 +105,18 @@ function readStoredSession(): AuthSession | null {
   return sanitizeSession(parsedSession);
 }
 
+// Serialize a sanitized session, which deliberately contains no password.
 function saveStoredSession(session: AuthSession): void {
   window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(sanitizeSession(session)));
 }
 
+// Provide shared auth state and restore any saved session when the app mounts this provider.
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // useEffect runs after mounting, so routes can wait while the saved identity is checked.
     let isMounted = true;
     const savedSession = readStoredSession();
 
@@ -119,6 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const sessionToRestore: AuthSession = savedSession;
 
+    // Ask the service to verify the saved identity, then update state or leave it signed out.
     async function restoreSavedSession() {
       try {
         const restoredUser = await authService.restoreSession(sessionToRestore);
@@ -149,6 +160,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           throw error;
         }
 
+        // A temporary service failure does not prove the saved session is invalid.
         console.error("Unable to restore the saved authentication session.", error);
       } finally {
         if (isMounted) {
@@ -164,12 +176,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Authenticate through the service, store its safe session, and update the shared user state.
   async function login(email: string, password: string): Promise<void> {
     const session = sanitizeSession(await authService.login(email, password));
     saveStoredSession(session);
     setUser(session.user);
   }
 
+  // Sign out locally by clearing both in-memory user state and the saved browser session.
   function logout(): void {
     setUser(null);
     clearStoredSession();
@@ -190,6 +204,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// Read the shared auth value and explain clearly when a component lacks the provider.
 export function useAuth(): AuthContextValue {
   const context = useContext(AuthContext);
 
